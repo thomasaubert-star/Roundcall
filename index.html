@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111217">
-  <meta name="roundcall-release" content="2">
+  <meta name="roundcall-release" content="3">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
@@ -74,6 +74,9 @@ svg { width: 100%; height: 100%; }
 .button i { width: 15px; height: 15px; }
 .secondary { background: #1d2737; border-color: #39475d; }
 .secondary:hover:not(:disabled), .icon-button:hover { background: #283650; border-color: #51637c; }
+#quick-call[aria-pressed="true"] { border-color: #78e8d174; color: var(--teal); background: #12362f; }
+.strategy.quick-mode .strategy-heading p { color: #d3f8f0; font-size: 13px; font-weight: 700; }
+.strategy.quick-mode .player-plan p { display: none; }
 .primary { background: var(--orange); color: #24140f; }
 .primary:hover { background: #ffa88b; }
 .compact { min-height: 32px; padding: 0 9px; }
@@ -207,6 +210,7 @@ span.player-portrait { padding: 6px; }
 .composition-agent small { color: var(--role-color); font-size: 10px; overflow-wrap: anywhere; }
 .composition-actions { display: flex; justify-content: space-between; align-items: center; gap: 9px; }
 .composition-actions p, .composition-note { font-size: 11px; color: var(--muted); }
+.composition-swap { margin-bottom: 11px; padding: 7px 9px; border-left: 2px solid var(--teal); border-radius: 4px; background: #19363a7a; color: #d1ece7; font-size: 12px; }
 .composition-actions a { color: #a6f1e4; text-decoration: underline; text-underline-offset: 2px; }
 .composition-note { margin-top: 9px; max-width: 720px; }
 .tip-grid { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 940px; }
@@ -324,7 +328,7 @@ legend { margin-bottom: 6px; padding: 0; }
         <section class="hero" aria-label="État du match">
           <div class="hero-round">
             <div class="hero-eyebrow"><span class="orange-dot"></span><span id="match-status">MATCH EN COURS</span></div>
-            <h1 id="hero-map">Ascent</h1>
+            <h1 id="hero-map">Haven</h1>
             <div class="hero-meta"><span id="round-number">Manche 01</span><span id="hero-side" class="side-pill"><i data-icon="shield"></i>Défense</span></div>
           </div>
           <div class="hero-actions">
@@ -361,6 +365,7 @@ legend { margin-bottom: 6px; padding: 0; }
               <select id="economy" aria-describedby="economy-hint"></select>
               <span id="economy-hint" class="sr-only">Choisis le niveau d’achat réel de ton équipe pour adapter les consignes.</span>
               <button class="button secondary" id="alternate"><i data-icon="shuffle"></i><span>Autre stratégie</span></button>
+              <button class="button secondary" type="button" id="quick-call" aria-pressed="false"><i data-icon="bolt"></i>Call rapide</button>
             </div>
           </div>
 
@@ -390,7 +395,7 @@ legend { margin-bottom: 6px; padding: 0; }
         </section>
       </div>
       <section id="compositions" class="view" hidden>
-        <div class="page-intro"><h1>Compositions</h1><p>Choisis ta carte pour voir la compo recommandée et comprendre comment la jouer.</p></div>
+        <div class="page-intro"><h1>Compositions</h1><p>Choisis ta carte pour préparer une compo de classée.</p></div>
         <div class="panel composition-panel">
           <div class="composition-picker"><div class="heading-group"><span class="heading-icon orange" data-icon="pin"></span><label for="composition-map">Carte</label></div><select id="composition-map"></select></div>
           <div id="composition-hero" class="composition-hero">
@@ -401,13 +406,14 @@ legend { margin-bottom: 6px; padding: 0; }
           <div class="composition-body" aria-live="polite">
             <div class="composition-explanation"><h3>Les cinq agents</h3><p id="composition-why"></p></div>
             <ul id="composition-agents"></ul>
+            <p class="composition-swap" id="composition-swap"></p>
             <div class="composition-actions">
               <p id="composition-source"></p>
               <button class="button primary" id="use-composition"><i data-icon="plus"></i>Jouer cette compo</button>
             </div>
           </div>
         </div>
-        <p class="composition-note">Les résultats de tournoi donnent un repère. La meilleure option pour ton équipe dépend de la maîtrise des agents et de votre coordination.</p>
+        <p class="composition-note">Les statistiques affichées concernent un agent sur sa carte. Les cinq agents sont recommandés pour la complémentarité de leurs rôles et la facilité de leurs enchaînements.</p>
       </section>
       <section id="historique" class="view" hidden>
         <div class="page-intro"><h1>Historique</h1><p>Retrouve les calls joués et les résultats du match en cours.</p></div>
@@ -1791,7 +1797,6 @@ const agents = {
 
 const sideLabel = { defense: 'Défense', attack: 'Attaque' };
 const opposite = { defense: 'attack', attack: 'defense' };
-const starter = ['Jett', 'Omen', 'Sova', 'Killjoy', 'KAY/O'];
 
 function getScore(history) {
   const wins = history.filter(round => round.result === 'win').length;
@@ -1882,84 +1887,95 @@ const maps = {
   }
 };
 
-const champions = 'https://www.vlr.gg/event/agents/2766/valorant-champions-2026';
-const tierOne = 'https://valopedia.net/en/tools/comp-search';
-const santiago = 'https://www.vlr.gg/event/agents/2760/valorant-masters-santiago-2026';
-const gameChangers = 'https://www.vlr.gg/event/agents/3037/';
-const emea = 'https://www.vlr.gg/event/agents/2380/champions-tour-2025-emea-stage-1';
-const compositionSources = {
-  [champions]: 'Champions 2026 · VLR.gg',
-  [tierOne]: 'VCT 2026 · VALOPEDIA',
-  [santiago]: 'Masters Santiago 2026 · VLR.gg',
-  [gameChangers]: 'Game Changers NA 2026 · VLR.gg',
-  [emea]: 'VCT EMEA Stage 1 2025 · VLR.gg'
-};
+const rankedPatch = '13.11';
+const rankedMaps = ['Abyss', 'Bind', 'Corrode', 'Haven', 'Lotus', 'Summit', 'Sunset'];
+const defaultMap = 'Haven';
 
 const recommendations = {
   Abyss: {
-    picks: ['Neon', 'Waylay', 'Sova', 'Astra', 'Harbor'], source: champions, sample: [4, 2],
-    focus: 'Double contrôleur, double entrée',
-    why: 'Harbor coupe les longues diagonales pendant qu’Astra garde une couverture pour la deuxième vague. Le drone de Sova ouvre la route à Neon et Waylay. En défense, assigne un joueur à la surveillance des rotations.'
+    picks: ['Jett', 'Waylay', 'Sova', 'Clove', 'Chamber'],
+    focus: 'Avancer sous couvert',
+    why: 'Sova vérifie les lignes longues, Clove coupe l’angle du sniper et Jett prend l’espace au signal. Waylay suit à distance de reprise. Chamber garde une ligne avec un repli prévu.',
+    swap: 'Sage à la place de Waylay si vous avez du mal à poser le spike ou à tenir la reprise.',
+    benchmark: ['Sova', 50, 75]
   },
   Ascent: {
-    picks: ['Jett', 'Phoenix', 'Sova', 'Omen', 'Cypher'], source: champions, sample: [9, 4],
-    focus: 'Info au Mid, pression sur deux tempos',
-    why: 'Sova et Cypher sécurisent l’information pendant qu’Omen isole Tree ou Market. Jett prend l’espace au premier signal et Phoenix conserve une flash pour le duel suivant.'
+    picks: ['Jett', 'Sova', 'Omen', 'Killjoy', 'KAY/O'],
+    focus: 'Couper Tree et Market',
+    why: 'Sova prend la première info, KAY/O ouvre avec une flash et Omen coupe les renforts. Jett engage avec un joueur proche, Killjoy surveille le retour.',
+    swap: 'Cypher à la place de Killjoy pour surveiller une ligne de flank plus lointaine.'
   },
   Bind: {
-    picks: ['Neon', 'Waylay', 'Skye', 'Brimstone', 'Viper'], source: tierOne, sample: [33, 20],
-    focus: 'Smokes simultanées et menace de téléporteur',
-    why: 'Brimstone ferme les accès au même instant, Viper maintient une seconde ligne de vision et Skye confirme le contact avant le départ des deux duellistes. Jouez les rotations avec le spike à l’abri.'
+    picks: ['Raze', 'Skye', 'Brimstone', 'Cypher', 'Sage'],
+    focus: 'Prendre Lamps ou Hookah',
+    why: 'Raze déloge les angles courts, Skye vérifie avant le contact et Brimstone pose ses smokes ensemble. Cypher garde le retour. Sage conserve son mur pour protéger une pose ou ralentir une entrée.',
+    swap: 'Clove à la place de Brimstone si le joueur maîtrise mieux ses smokes. Restez à portée du site visé.',
+    benchmark: ['Raze', 50, 38]
   },
   Breeze: {
-    picks: ['Jett', 'Yoru', 'Sova', 'Omen', 'Viper'], source: santiago, sample: [5, 4],
-    focus: 'Couper les longues lignes',
-    why: 'Viper découpe les grandes lignes autour des Pyramids pendant qu’Omen isole les angles restants. Sova ouvre au drone, Jett prend l’espace et Yoru déplace la menace. En attaque, gardez un joueur pour surveiller le retour.'
+    picks: ['Jett', 'Sova', 'Viper', 'Cypher', 'Yoru'],
+    focus: 'Isoler les longues diagonales',
+    why: 'Le mur de Viper et l’info de Sova permettent à Jett d’entrer sur une ligne courte. Cypher couvre les rotations, Yoru met la pression sur un autre accès.',
+    swap: 'Harbor à la place de Yoru si votre équipe préfère une deuxième couverture sur les grandes lignes.'
   },
   Corrode: {
-    picks: ['Neon', 'Yoru', 'Fade', 'Omen', 'Viper'], source: tierOne, sample: [11, 6],
-    focus: 'Prise du Mid en deux temps',
-    why: 'Fade révèle les angles profonds, Omen et Viper isolent les renforts, puis Neon prend de l’espace pendant que Yoru menace l’autre accès. Gardez un joueur à l’arrière tant que la rotation reste ouverte.'
+    picks: ['Neon', 'Fade', 'Clove', 'Deadlock', 'Phoenix'],
+    focus: 'Prendre le Mid en deux temps',
+    why: 'Fade révèle les angles, Clove ferme une ligne et Neon prend l’espace. Phoenix utilise sa flash pour reprendre le duel. Deadlock freine les entrées serrées ; désignez aussi quelqu’un pour vérifier le retour.',
+    swap: 'Cypher à la place de Deadlock si l’équipe se fait souvent surprendre dans le dos.',
+    benchmark: ['Neon', 51, 21]
   },
   Fracture: {
-    picks: ['Neon', 'Jett', 'Fade', 'Brimstone', 'Cypher'], source: gameChangers, sample: [5, 3],
-    focus: 'Entrées synchronisées des deux côtés',
-    why: 'Fade confirme le premier angle et Brimstone ferme les rotations au même instant. Neon et Jett peuvent faire pression sur deux accès pendant que Cypher garde le retour sur une carte à deux fronts.'
+    picks: ['Raze', 'Breach', 'Brimstone', 'Cypher', 'Fade'],
+    focus: 'Faire converger deux accès',
+    why: 'Breach appelle son stun et Fade vérifie le premier angle. Raze entre au signal, Brimstone coupe la rotation et Cypher sécurise le retour sur une carte à deux fronts.',
+    swap: 'Neon à la place de Raze si c’est le duelliste que votre joueur maîtrise le mieux.'
   },
   Haven: {
-    picks: ['Neon', 'Sova', 'Omen', 'Viper', 'Chamber'], source: champions, sample: [3, 3],
-    focus: 'Trois sites, rotations protégées',
-    why: 'Omen et Viper permettent de feindre une présence sans commettre le spike. Sova confirme les rotations et Chamber garde une ligne pendant que Neon déplace la pression.'
+    picks: ['Neon', 'Sova', 'Clove', 'Cypher', 'Phoenix'],
+    focus: 'Lire avant de choisir entre A, B et C',
+    why: 'Sova confirme la défense et Cypher garde un accès sans demander une rotation immédiate. Clove coupe la ligne de reprise depuis une position à portée. Neon prend l’espace et Phoenix garde une flash pour le duel suivant.',
+    swap: 'Omen à la place de Clove si le contrôleur veut soutenir des rotations plus éloignées.',
+    benchmark: ['Cypher', 51, 24]
   },
   Icebox: {
-    picks: ['Tejo', 'KAY/O', 'Omen', 'Viper', 'Killjoy'], source: emea, sample: [4, 4],
-    focus: 'Prendre l’espace par l’utilitaire',
-    why: 'Tejo repère ou déloge les défenseurs, puis KAY/O supprime les utilitaires qui bloquent le passage. Omen et Viper isolent les hauteurs et les lignes de reprise. Killjoy protège le retour et conserve un outil pour l’après-pose.'
+    picks: ['Jett', 'Sova', 'Viper', 'Killjoy', 'Sage'],
+    focus: 'Sécuriser la pose et les hauteurs',
+    why: 'Sova repère les défenseurs en hauteur, Viper découpe le site et Jett avance sur leur signal. Sage protège la pose avec son mur si le site est assez sûr, Killjoy surveille le retour.',
+    swap: 'KAY/O à la place de Sage si votre équipe bloque surtout sur les utilitaires de défense.'
   },
   Lotus: {
-    picks: ['Raze', 'Skye', 'Omen', 'Viper', 'Vyse'], source: champions, sample: [4, 3],
-    focus: 'Pression A, menaces sur trois sites',
-    why: 'Skye et Raze prennent l’espace près de Rubble. Viper maintient la pression et Omen garde une smoke pour couper l’arrivée sur B ou C. Vyse ralentit la reprise une fois l’accès gagné.'
+    picks: ['Raze', 'Fade', 'Clove', 'Cypher', 'Sage'],
+    focus: 'Prendre Rubble et garder B ou C ouvert',
+    why: 'Fade et Raze disputent le premier angle vers Rubble. Clove couvre le site choisi. Cypher surveille l’accès opposé pendant que Sage garde un ralentissement ou son mur pour temporiser.',
+    swap: 'Neon à la place de Sage si votre équipe veut accélérer les rotations et jouer plus de reprises à deux.',
+    benchmark: ['Fade', 50, 63]
   },
   Pearl: {
-    picks: ['Neon', 'Phoenix', 'Fade', 'Astra', 'Chamber'], source: gameChangers, sample: [13, 8],
-    focus: 'Long B et contrôle d’Art',
-    why: 'Astra coupe les lignes de B pendant que Fade vérifie les angles profonds. Neon prend l’espace, Phoenix garde une flash pour le duel suivant et Chamber surveille le retour.'
+    picks: ['Jett', 'Fade', 'Astra', 'Cypher', 'Phoenix'],
+    focus: 'Isoler B Long ou passer par Art',
+    why: 'Astra découpe les lignes longues et Fade vérifie les angles proches. Jett prend l’espace, Phoenix garde une flash pour un second duel et Cypher protège les rotations.',
+    swap: 'Omen à la place d’Astra si le joueur préfère des smokes plus directes.'
   },
   Split: {
-    picks: ['Neon', 'Yoru', 'Fade', 'Omen', 'Viper'], source: champions, sample: [8, 4],
-    focus: 'Contrôle des hauteurs et pression au Mid',
-    why: 'Fade nettoie les angles serrés avant que Neon prenne l’espace. Yoru menace une deuxième entrée pendant qu’Omen et Viper isolent les hauteurs et les rotations.'
+    picks: ['Raze', 'Fade', 'Omen', 'Cypher', 'Sage'],
+    focus: 'Travailler le Mid et les hauteurs',
+    why: 'Omen ferme une hauteur pendant que Fade vérifie les angles serrés et Raze prend l’espace. Sage ralentit le contre-jeu au Mid et Cypher surveille la rotation.',
+    swap: 'Clove à la place d’Omen si ton équipe joue surtout des exécutions groupées.'
   },
   Summit: {
-    picks: ['Neon', 'Fade', 'Harbor', 'Chamber', 'Sage'], source: champions, sample: [8, 5],
-    focus: 'Blocage des lignes et contrôle du Mid',
-    why: 'Harbor découpe les grandes lignes, Fade confirme les angles autour de Fountain et Neon prend l’espace. Chamber tient une ligne de repli pendant que Sage ralentit le contre-jeu.'
+    picks: ['Neon', 'Fade', 'Clove', 'Cypher', 'Phoenix'],
+    focus: 'Contrôler Fountain et garder un deuxième contact',
+    why: 'Fade lit les angles autour de Fountain. Clove ferme la ligne choisie et Neon avance au signal. Phoenix conserve une flash de reprise pendant que Cypher surveille le côté opposé.',
+    swap: 'Sage à la place de Phoenix si votre équipe veut mieux bloquer les accès et protéger la pose.',
+    benchmark: ['Cypher', 52, 20]
   },
   Sunset: {
-    picks: ['Neon', 'Sova', 'Omen', 'Chamber', 'Sage'], source: champions, sample: [4, 3],
-    focus: 'Disputer le Mid puis couper Market',
-    why: 'Sova obtient une lecture de Mid et de B Main, Omen ferme Market au départ de Neon. Chamber protège le retour pendant que Sage économise son mur pour poser ou temporiser.'
+    picks: ['Phoenix', 'Sova', 'Clove', 'Cypher', 'Sage'],
+    focus: 'Isoler Market avant d’entrer sur B',
+    why: 'Sova vérifie B Main ou Mid avant que Clove coupe Market. Phoenix ouvre le duel avec sa flash. Sage aide à temporiser ou à poser tandis que Cypher garde un œil sur le retour.',
+    swap: 'Neon à la place de Sage si vous manquez d’un joueur capable de créer de l’espace à l’entrée.',
+    benchmark: ['Phoenix', 51, 26]
   }
 };
 
@@ -2093,10 +2109,23 @@ function attackPlan(map, team, index, money) {
     positions.flex[0] = target.entry;
     positions.flex[1] = 'Reprise du duel / spike';
   }
+  const infoCall = team.info.agent ? `${team.info.agent} prend l’info` : 'On prend l’info à deux';
+  const smokeCall = team.smokes.role === 'controller'
+    ? `${team.smokes.agent} coupe ${target.cut[0]}`
+    : `on garde un œil sur ${target.cut[0]}`;
+  const entryCall = team.entry.agent ? `${team.entry.agent} entre au signal` : 'le binôme entre au signal';
+  const call = lowBuy
+    ? `Éco sur ${site}. On reste groupés vers ${target.entry} et on reprend le premier duel.`
+    : bluff
+      ? `On montre A puis on rejoint ${target.entry} si la défense tourne. Le spike reste avec le groupe.`
+      : split
+        ? `${site} par ${target.entry} et ${target.split}. On entre ensemble au signal.`
+        : `${site} par ${target.entry}. ${infoCall}, ${smokeCall}, ${entryCall}.`;
   return {
     title: lowBuy ? `Éco groupée sur ${site}` : title,
     type: lowBuy ? 'Jeu court' : ['Exécution', 'Jeu lent', 'Split', 'Rotation', 'Default'][index],
     description: lowBuy ? `Joue à courte distance depuis ${target.entry}. Le groupe cherche une pose et des duels reprenables.` : trigger,
+    call,
     tasks: makeTasks(positions, team, lowBuy),
     site,
     finish: `Après la pose, joue par deux depuis ${target.plant} et le site. Le premier contact déclenche le double peek.`
@@ -2159,10 +2188,18 @@ function defensePlan(map, team, index, money) {
     `Installe deux angles sur A entre ${target.anchor} et ${target.cover}. Le premier contact déclenche le deuxième joueur.`,
     `Attends que les attaquants franchissent ${target.entry} pour utiliser le ralentissement. Garde une réponse pour la deuxième vague.`
   ];
+  const calls = [
+    `Contact vers ${target.entry}. On garde ${farSite} et on ne tourne qu’au spike confirmé.`,
+    `On cède la première ligne sur ${favored}. On se regroupe et on reprend à deux, au même signal.`,
+    `On prend l’info vers ${target.entry}, puis on recule sur ${target.anchor} après le contact.`,
+    `Double angle sur A. Premier contact depuis ${target.cover}, le deuxième joueur sort au signal.`,
+    `On ralentit le contact vers ${target.entry}. On garde un utilitaire pour la seconde vague.`
+  ];
   return {
     title: lowBuy ? 'Éco en angles courts' : ['Défense équilibrée', `Reprise du site ${favored}`, 'Info et repli', 'Angles croisés sur A', `Temporisation sur ${favored}`][index],
     type: lowBuy ? 'Jeu court' : ['Standard', 'Reprise', 'Prise d’info', 'Duel à deux', 'Temporisation'][index],
     description: lowBuy ? 'Joue à portée de reprise. Ferme un angle avec l’utilitaire disponible et garde les deux côtés couverts.' : descriptions[index],
+    call: lowBuy ? `Éco défense. On tient des angles courts vers ${target.anchor} et ${far.anchor} pour jouer à deux.` : calls[index],
     tasks: makeTasks(positions, team, lowBuy),
     site: favored,
     finish: `Reprise ${delay ? 'après regroupement' : 'au même signal'} entre ${target.cut[0]} et ${target.cover}. Attends ton binôme avant de traverser une ligne ouverte.`
@@ -2224,8 +2261,9 @@ function icon(name) {
 
 const get = id => document.getElementById(id);
 const storageKey = 'roundcall-match-v1';
-const initial = { config: { map: 'Ascent', side: 'defense', agents: [...starter] }, history: [], offset: 0, economy: 'auto' };
+const initial = { config: { map: defaultMap, side: 'defense', agents: [...recommendations[defaultMap].picks] }, history: [], offset: 0, economy: 'auto' };
 let state = initial;
+let quickMode = false;
 let storageAvailable = true;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
@@ -2466,6 +2504,7 @@ function render() {
   get('wins').textContent = match.wins;
   get('losses').textContent = match.losses;
   get('alternate').disabled = match.finished;
+  get('quick-call').disabled = match.finished;
   get('economy').disabled = match.finished;
   get('economy').value = economy;
   get('win').disabled = match.finished;
@@ -2479,7 +2518,11 @@ function render() {
     ...(economy !== 'auto' ? [el('span', economyLabels[economy], 'tag alt')] : [])
   ]));
   get('strategy-title').textContent = match.finished ? 'Match terminé' : strategy.title;
-  get('strategy-description').textContent = match.finished ? 'Retrouve les calls joués dans l’historique ou démarre un nouveau match.' : strategy.description;
+  get('quick-call').setAttribute('aria-pressed', quickMode && !match.finished);
+  get('strategy-title').closest('.strategy').classList.toggle('quick-mode', quickMode && !match.finished);
+  get('strategy-description').textContent = match.finished
+    ? 'Retrouve les calls joués dans l’historique ou démarre un nouveau match.'
+    : quickMode ? strategy.call : strategy.description;
   get('tactical-layout').hidden = match.finished;
   if (!match.finished) renderPlans(config.map, strategy);
   renderHistory(get('mini-history'), true, 3);
@@ -2517,6 +2560,10 @@ get('alternate').addEventListener('click', () => {
   save();
   render();
 });
+get('quick-call').addEventListener('click', () => {
+  quickMode = !quickMode;
+  render();
+});
 
 const economySelect = get('economy');
 economySelect.replaceChildren(...Object.entries(economyLabels).map(([key, label]) => new Option(label, key)));
@@ -2528,23 +2575,33 @@ economySelect.addEventListener('change', () => {
 
 const dialog = get('settings-dialog');
 let creating = false;
-const mapOptions = Object.keys(maps).sort((a, b) => a.localeCompare(b));
+const practiceMaps = Object.keys(maps).filter(map => !rankedMaps.includes(map)).sort();
 const compositionSelect = get('composition-map');
 for (const select of [get('map-select'), compositionSelect]) {
-  select.replaceChildren(...mapOptions.map(map => new Option(map, map)));
+  const groups = [
+    [`Rotation classée · ${rankedPatch}`, rankedMaps],
+    ['Hors rotation · entraînement', practiceMaps]
+  ];
+  select.replaceChildren(...groups.map(([label, names]) => {
+    const group = document.createElement('optgroup');
+    group.label = label;
+    group.append(...names.map(name => new Option(name, name)));
+    return group;
+  }));
 }
-compositionSelect.value = state.config.map;
+compositionSelect.value = rankedMaps.includes(state.config.map) ? state.config.map : defaultMap;
 
 function renderComposition() {
   const map = compositionSelect.value;
   const plan = recommendations[map];
   setBackdrop(get('composition-hero'), map);
-  get('composition-context').textContent = plan.source
-    ? 'COMPOSITION JOUÉE EN COMPÉTITION'
-    : 'COMPOSITION RECOMMANDÉE';
+  get('composition-context').textContent = rankedMaps.includes(map)
+    ? `CLASSÉE · PATCH ${rankedPatch}`
+    : 'ENTRAÎNEMENT · HORS ROTATION CLASSÉE';
   get('composition-map-name').textContent = map;
   get('composition-focus').textContent = plan.focus;
   get('composition-why').textContent = plan.why;
+  get('composition-swap').textContent = plan.swap;
   get('composition-agents').replaceChildren(...plan.picks.map(agent => {
     const role = agents[agent];
     const card = el('li', '', `composition-agent ${role}`);
@@ -2552,15 +2609,15 @@ function renderComposition() {
     return card;
   }));
   const source = get('composition-source');
-  if (plan.source) {
-    const [appearances, wins] = plan.sample;
-    const link = el('a', compositionSources[plan.source]);
-    link.href = plan.source;
+  if (plan.benchmark) {
+    const [agent, winRate, pickRate] = plan.benchmark;
+    const link = el('a', 'Stats classées · Play Ascend');
+    link.href = `https://www.play-ascend.com/tracker/insights/maps/${map.toLowerCase()}`;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    source.replaceChildren(`${wins} victoires sur ${appearances} apparitions · `, link);
+    source.replaceChildren(`${agent} sur ${map} · ${winRate} % de victoires · présent dans ${pickRate} % des équipes. `, link);
   } else {
-    source.textContent = 'Composition proposée selon les accès et les utilitaires utiles sur cette carte.';
+    source.textContent = 'Repère pour les parties personnalisées et le retour de la carte en rotation.';
   }
 }
 

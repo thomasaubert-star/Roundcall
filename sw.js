@@ -1,4 +1,4 @@
-const release = '2';
+const release = '3';
 const cacheName = `roundcall-offline-v${release}`;
 const bundled = true;
 if (!bundled) importScripts('game-data.js');
