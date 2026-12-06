@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111217">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <title>Roundcall — Tableau tactique Valorant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff7848'/%3E%3Cpath d='M8 9l8 13 8-13h-5l-3 6-3-6z' fill='%23151112'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="tactics.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#match" aria-label="Roundcall, tableau de match">
+      <span class="brand-mark" data-icon="logo"></span>
+      <span><strong>ROUND<span>CALL</span></strong><small>VALORANT STRATEGY TOOL</small></span>
+    </a>
+    <div class="workspace-label">ESPACE TACTIQUE</div>
+    <nav aria-label="Navigation principale">
+      <a class="nav-link active" href="#match" data-nav="match"><i data-icon="dashboard"></i>Tableau de match</a>
+      <a class="nav-link" href="#historique" data-nav="historique"><i data-icon="history"></i>Historique</a>
+      <a class="nav-link" href="#conseils" data-nav="conseils"><i data-icon="bulb"></i>Conseils pratiques</a>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip">
+        <i data-icon="bulb"></i>
+        <div><strong>Le call en 5 secondes</strong><p>Annonce le site, le timing et qui lance l’utilitaire.</p></div>
+      </div>
+      <div class="local-status"><span></span>Sauvegarde locale active</div>
+    </div>
+  </aside>
+  <div class="shell">
+    <header class="topbar">
+      <div class="breadcrumb"><i data-icon="target"></i><span>VALORANT</span><i data-icon="chevron"></i><strong id="page-label">Tableau de match</strong></div>
+      <button class="button secondary" id="new-match"><i data-icon="plus"></i>Nouveau match</button>
+    </header>
+    <main>
+      <div id="match" class="view">
+        <div class="page-intro">
+          <h1>Tableau de match</h1>
+          <p>Prépare ta stratégie et adapte tes calls, manche après manche.</p>
+        </div>
+        <section class="hero" aria-label="État du match">
+          <div class="hero-round">
+            <div class="hero-eyebrow"><span class="orange-dot"></span><span id="match-status">MATCH EN COURS</span></div>
+            <h2 id="round-number">Manche 01</h2>
+            <div class="hero-meta"><span><i data-icon="pin"></i><span id="hero-map">Ascent</span></span><span id="hero-side" class="side-pill"><i data-icon="shield"></i>Défense</span></div>
+          </div>
+          <div class="scoreboard" aria-label="Score de la partie">
+            <div><small>NOUS</small><strong id="wins">0</strong></div>
+            <b>:</b>
+            <div><small>ADVERSAIRES</small><strong id="losses">0</strong></div>
+          </div>
+        </section>
+        <div class="content-grid">
+          <div class="main-column">
+            <section class="panel strategy" aria-labelledby="strategy-heading">
+              <div class="panel-header">
+                <div class="heading-group"><span class="heading-icon orange" data-icon="crosshair"></span><h2 id="strategy-heading">Stratégie de la manche</h2></div>
+                <button class="button secondary compact" id="alternate"><i data-icon="shuffle"></i><span>Autre stratégie</span></button>
+              </div>
+              <div class="strategy-body" id="strategy-content" aria-live="polite">
+                <div class="brief">
+                  <div class="tags" id="strategy-tags"></div>
+                  <h3 id="strategy-title"></h3>
+                  <p id="strategy-description"></p>
+                  <ol id="strategy-steps"></ol>
+                </div>
+                <div class="tactical-board">
+                  <div class="board-title"><span>PLAN DE MANCHE</span><i data-icon="crosshair"></i></div>
+                  <canvas id="board" width="600" height="510" aria-hidden="true"></canvas>
+                  <div class="board-legend"><span></span> Zones clés <small>Schéma indicatif</small></div>
+                </div>
+              </div>
+            </section>
+            <section class="panel result" aria-labelledby="result-heading">
+              <div class="panel-header">
+                <div class="heading-group"><span class="heading-icon neutral" data-icon="flag"></span><h2 id="result-heading">Résultat de la manche</h2></div>
+                <button class="button text-button" id="undo" disabled><i data-icon="undo"></i>Annuler</button>
+              </div>
+              <p id="result-hint">Enregistre le résultat pour passer à la manche suivante.</p>
+              <div class="result-buttons">
+                <button id="win" class="result-button win"><i data-icon="check"></i>Manche gagnée</button>
+                <button id="loss" class="result-button loss"><i data-icon="close"></i>Manche perdue</button>
+              </div>
+            </section>
+          </div>
+          <div class="right-column">
+            <section class="panel setup" aria-labelledby="setup-heading">
+              <div class="panel-header">
+                <div class="heading-group"><span class="heading-icon neutral" data-icon="settings"></span><h2 id="setup-heading">Configuration</h2></div>
+                <button class="button icon-button" id="edit-match" aria-label="Modifier la configuration" title="Modifier la configuration"><i data-icon="edit"></i></button>
+              </div>
+              <div class="setup-rows">
+                <div><span><i data-icon="pin"></i>Carte</span><strong id="setup-map"></strong></div>
+                <div><span><i data-icon="shield"></i>Côté de départ</span><strong id="setup-side"></strong></div>
+              </div>
+              <div class="roster-head"><h3>COMPOSITION</h3><span id="agent-count"></span></div>
+              <ul class="roster" id="roster"></ul>
+            </section>
+            <section class="panel recap" aria-labelledby="recap-heading">
+              <div class="panel-header">
+                <div class="heading-group"><span class="heading-icon neutral" data-icon="history"></span><h2 id="recap-heading">Dernières manches</h2></div>
+                <a class="recap-link" href="#historique" aria-label="Voir tout l’historique"><i data-icon="arrow-right"></i></a>
+              </div>
+              <div id="mini-history" class="mini-history"></div>
+            </section>
+          </div>
+        </div>
+      </div>
+      <section id="historique" class="view" hidden>
+        <div class="page-intro"><h1>Historique</h1><p>Retrouve les calls joués et les résultats du match en cours.</p></div>
+        <div class="panel detail-panel"><div class="panel-header"><div class="heading-group"><span class="heading-icon orange" data-icon="history"></span><h2 id="history-title">Manches jouées</h2></div><a class="button secondary compact" href="#match">Retour au match</a></div><div id="full-history"></div></div>
+      </section>
+      <section id="conseils" class="view" hidden>
+        <div class="page-intro"><h1>Conseils pratiques</h1><p>Prépare le match à l’avance et garde les calls courts entre les manches.</p></div>
+        <div class="tip-grid">
+          <article class="panel tip-card"><span class="heading-icon orange" data-icon="settings"></span><h2>Prépare ton équipe</h2><p>Renseigne la carte, le côté de départ et les cinq agents dès la sélection. Vérifie que chacun sait qui prend l’info, qui isole les angles et qui entre en premier.</p></article>
+          <article class="panel tip-card"><span class="heading-icon orange" data-icon="flag"></span><h2>Tiens le score d’un clic</h2><p>Confie la saisie des résultats à une seule personne. Si elle se trompe, « Annuler » restaure le score et le call de la manche précédente.</p></article>
+          <article class="panel tip-card"><span class="heading-icon orange" data-icon="shuffle"></span><h2>Garde un plan de secours</h2><p>Si les adversaires anticipent ton call ou si ton équipe manque d’utilitaires, utilise « Autre stratégie ». Garde le même call quand il fonctionne et que l’adversaire ne s’est pas adapté.</p></article>
+          <article class="panel tip-card"><span class="heading-icon orange" data-icon="bulb"></span><h2>Vérifie les crédits</h2><p>Décide de l’achat avec ton équipe avant de valider le plan. Communique en une phrase, par exemple « B rapide, smoke Market, on entre sur la flash ».</p></article>
+        </div>
+      </section>
+    </main>
+  </div>
+  <dialog id="settings-dialog" aria-labelledby="dialog-title">
+    <form id="match-form">
+      <div class="dialog-header"><div><h2 id="dialog-title">Configuration du match</h2><p>Choisis la carte, le côté de départ et les agents de ton équipe.</p></div><button type="button" class="button icon-button" id="close-dialog" aria-label="Fermer"><i data-icon="close"></i></button></div>
+      <div class="form-grid">
+        <label>Carte<select id="map-select"></select></label>
+        <label>Côté de départ<select id="side-select"><option value="defense">Défense</option><option value="attack">Attaque</option></select></label>
+      </div>
+      <fieldset><legend>Composition de l’équipe</legend><div class="agent-fields" id="agent-fields"></div></fieldset>
+      <p class="form-error" id="form-error" role="alert"></p>
+      <p id="replace-notice" class="replace-notice" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Annuler</button><button type="submit" class="button primary" id="save-match">Enregistrer</button></div>
+    </form>
+  </dialog>
+  <div id="announcement" class="sr-only" aria-live="polite"></div>
+</body>
+</html>
