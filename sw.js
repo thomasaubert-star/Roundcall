@@ -1,4 +1,4 @@
-const release = '4';
+const release = '5';
 const cacheName = `roundcall-offline-v${release}`;
 const bundled = true;
 if (!bundled) importScripts('game-data.js');
@@ -11,6 +11,8 @@ const sourceAssets = bundled ? [] : [
   'style.css',
   'game-data.js',
   'tactical-positions.js',
+  'coach.js',
+  'coach-ui.js',
   'tactics.js',
   'app.js',
   ...Object.values(mapArt).flatMap(({ image, splash }) => [image, splash]),

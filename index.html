@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111217">
-  <meta name="roundcall-release" content="4">
+  <meta name="roundcall-release" content="5">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
@@ -330,6 +330,79 @@ legend { margin-bottom: 6px; padding: 0; }
   .phase-bar .button, .choice-item { font-size: 10.5px; padding-inline: 6px; }
   .gear-pin { min-width: 29px; }
 }
+.coach-live { border-bottom: 1px solid var(--border); }
+.coach-plan-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 9px 11px 6px; }
+.coach-plan-selector .button { min-width: 0; min-height: 42px; justify-content: flex-start; text-align: left; white-space: normal; }
+.coach-plan-selector .button span { display: grid; place-items: center; flex: 0 0 19px; height: 19px; border-radius: 5px; background: #2b3a51; color: var(--muted); font-weight: 850; }
+.coach-plan-selector .button[aria-pressed="true"], .coach-chip[aria-pressed="true"] { border-color: #78e8d174; color: #b6f9ea; background: #173a35; }
+.coach-plan-selector .button[aria-pressed="true"] span { background: #377c70; color: #e5fff7; }
+.coach-plan-selector p { grid-column: 1 / -1; color: var(--muted); font-size: 11px; }
+.coach-read { margin: 0 11px 7px; border-left: 2px solid var(--orange); background: #39291f; padding: 6px 8px; border-radius: 4px; color: #ffe1d1; font-size: 12px; }
+.coach-details { border-top: 1px solid var(--border); }
+.coach-details > summary { cursor: pointer; min-height: 34px; padding: 6px 11px; font-size: 12px; font-weight: 750; color: var(--text); }
+.coach-details > summary span { color: var(--faint); font-size: 10px; font-weight: 550; margin-left: 5px; }
+.coach-detail-body { padding: 2px 11px 10px; }
+.coach-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
+.coach-wide { grid-column: 1 / -1; }
+.coach-detail-body h3, .coach-section h3 { font-size: 13px; margin-bottom: 5px; }
+.coach-detail-body :is(.coach-note, .coach-fields) + h3 { margin-top: 8px; }
+.coach-chips, .coach-inline, .coach-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; min-width: 0; }
+.coach-chip { min-height: 32px; border-color: #36455a; color: #c7d2e3; background: #202a3b; white-space: normal; line-height: 1.18; }
+.coach-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.coach-fields label, .coach-input-label, .coach-select-label { color: var(--muted); font-size: 11px; font-weight: 730; }
+.coach-fields select, .coach-fields input:not([type="checkbox"]), .coach-input-label :is(select, textarea), .coach-select-label select { width: 100%; margin-top: 3px; }
+.coach-fields input:not([type="checkbox"]), .coach-text { border: 1px solid #39475d; border-radius: 7px; background: #172131; color: var(--text); padding: 5px 8px; font: inherit; }
+.coach-fields input:not([type="checkbox"]) { min-height: 36px; }
+.coach-text { min-width: 0; width: 100%; min-height: 50px; resize: vertical; font-size: 12px; }
+.coach-inline select { min-width: 0; max-width: 100%; }
+.coach-inline + .coach-chips { margin-top: 5px; }
+.coach-check { display: flex; gap: 6px; align-items: center; width: fit-content; min-height: 29px; font-size: 11px; color: var(--muted); cursor: pointer; }
+.coach-check input { accent-color: var(--teal); margin: 0 1px 0 0; flex: none; }
+.coach-note { color: #b5c7dc; padding: 6px 8px; border-radius: 6px; background: #1b293c; font-size: 12px; overflow-wrap: anywhere; }
+.coach-note > p + p { margin-top: 3px; }
+.coach-note strong { display: block; color: #ccf1e9; margin-bottom: 4px; }
+.coach-detail-body label + .coach-note, .coach-fields + .coach-note { margin-top: 5px; }
+.coach-note + .coach-note { margin-top: 5px; }
+.coach-actions { padding: 6px 11px 8px; border-top: 1px solid var(--border); }
+.coach-actions :is(select, .button) { min-height: 31px; }
+.coach-actions [role="status"] { color: var(--teal); font-size: 11px; }
+.coach-actions textarea { flex-basis: 100%; }
+.coach-actions button[aria-pressed="true"] { color: #ffe0aa; border-color: #996f40; }
+.coach-loss { padding: 8px 11px; margin: -5px 0 9px; }
+.coach-loss h2 { font-size: 13px; margin-bottom: 6px; }
+.coach-section { padding: 12px; margin-bottom: 10px; }
+.coach-section > h2 { font-size: 17px; margin-bottom: 9px; }
+.coach-section > h3 { margin-top: 9px; }
+.coach-section > .coach-fields { max-width: 690px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.coach-section > :is(.coach-card-grid, .coach-grid, .coach-setup-grid) { margin-top: 8px; }
+.coach-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(204px, 100%), 1fr)); gap: 7px; }
+.coach-card { min-width: 0; background: #172131; border: 1px solid var(--border); border-radius: 7px; padding: 8px; }
+.coach-card h3, .coach-card p { margin-bottom: 4px; overflow-wrap: anywhere; }
+.coach-card p { color: var(--muted); font-size: 12px; }
+.coach-card p:last-child { margin-bottom: 0; }
+.coach-card .coach-inline { margin-top: 6px; }
+.coach-select-label { display: block; max-width: 210px; }
+.coach-input-label { display: block; margin-top: 5px; }
+.coach-spaced { margin-top: 6px; }
+.coach-setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 10px; }
+.coach-setup-grid .map-stage { max-width: 490px; border-radius: 7px; border: 1px solid var(--border); }
+.coach-rep-list { display: grid; gap: 5px; margin: 5px 0; }
+.coach-rep-list strong { font-size: 12px; }
+.coach-map-marker { display: grid; place-items: center; }
+.coach-stat-row { margin-top: 7px; }
+.coach-stat-heading, .coach-cause-row { display: flex; justify-content: space-between; gap: 5px; font-size: 11px; color: var(--muted); }
+.coach-stat-heading strong, .coach-cause-row strong { color: var(--text); overflow-wrap: anywhere; }
+.coach-stat-bar { display: block; width: 100%; height: 6px; border: 0; accent-color: var(--teal); }
+.coach-cause-row { border-top: 1px solid var(--border); padding-block: 4px; }
+#routine-steps { padding-left: 20px; margin: 7px 0; }
+#routine-steps strong { color: var(--teal); white-space: nowrap; }
+#routine-clock { color: var(--teal); font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 58px; }
+@media (max-width: 560px) {
+  .coach-grid, .coach-setup-grid { grid-template-columns: minmax(0, 1fr); }
+  .coach-plan-selector .button { font-size: 11px; }
+  .coach-section { padding: 9px; }
+  .coach-section > .coach-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 </style>
 </head>
@@ -343,6 +416,8 @@ legend { margin-bottom: 6px; padding: 0; }
     <nav aria-label="Navigation principale">
       <a class="nav-link active" href="#match" data-nav="match"><i data-icon="dashboard"></i><span>Match</span></a>
       <a class="nav-link" href="#compositions" data-nav="compositions"><i data-icon="users"></i><span>Compositions</span></a>
+      <a class="nav-link" href="#playbook" data-nav="playbook"><i data-icon="flag"></i><span>Playbook</span></a>
+      <a class="nav-link" href="#progression" data-nav="progression"><i data-icon="target"></i><span>Progression</span></a>
       <a class="nav-link" href="#historique" data-nav="historique"><i data-icon="history"></i><span>Historique</span></a>
       <a class="nav-link" href="#conseils" data-nav="conseils"><i data-icon="bulb"></i><span>Conseils</span></a>
     </nav>
@@ -389,6 +464,11 @@ legend { margin-bottom: 6px; padding: 0; }
           <button class="button text-button" id="undo" disabled aria-label="Annuler le dernier résultat" title="Annuler le dernier résultat"><i data-icon="undo"></i><span>Annuler</span></button>
         </section>
 
+        <section class="panel coach-loss" id="coach-loss" hidden aria-labelledby="coach-loss-title">
+          <h2 id="coach-loss-title">Pourquoi cette manche a été perdue ?</h2>
+          <div class="coach-chips" id="loss-causes"></div>
+        </section>
+
         <section class="panel strategy" aria-labelledby="strategy-title">
           <div class="strategy-header">
             <div class="strategy-heading">
@@ -405,6 +485,85 @@ legend { margin-bottom: 6px; padding: 0; }
             </div>
           </div>
 
+          <div id="coach-live" class="coach-live">
+            <div class="coach-plan-selector" aria-label="Plans de la manche">
+              <button type="button" class="button secondary" id="play-plan-a" aria-pressed="true"><span>A</span><strong id="plan-a-label"></strong></button>
+              <button type="button" class="button secondary" id="play-plan-b" aria-pressed="false"><span>B</span><strong id="plan-b-label"></strong></button>
+              <p id="plan-switch-cue"></p>
+            </div>
+            <p class="coach-read" id="coach-read" hidden></p>
+            <details class="coach-details">
+              <summary>Briefing <span>Observations, duo, achat et ultimes</span></summary>
+              <div class="coach-detail-body coach-grid">
+                <div>
+                  <h3>Qu’est-ce que les adversaires répètent ?</h3>
+                  <div class="coach-chips" id="opponent-observations"></div>
+                  <label class="coach-check"><input id="round-advantage" type="checkbox"> Notre équipe a eu l’avantage numérique</label>
+                </div>
+                <div>
+                  <h3>Solo ou duo</h3>
+                  <div class="coach-fields">
+                    <label>Mon agent<select id="my-agent"></select></label>
+                    <label>Mon duo<select id="duo-agent"></select></label>
+                  </div>
+                  <div id="duo-brief" class="coach-note" hidden></div>
+                </div>
+                <div>
+                  <h3>Achat</h3>
+                  <p id="buy-brief" class="coach-note"></p>
+                  <h3>Ultimes alliés prêts</h3>
+                  <div class="coach-chips" id="ally-ults"></div>
+                </div>
+                <div>
+                  <h3>Ultimes adverses repérés</h3>
+                  <div class="coach-inline">
+                    <select id="enemy-ult-select" aria-label="Agent adverse"></select>
+                    <button class="button secondary" id="add-enemy-ult" type="button">Ajouter</button>
+                  </div>
+                  <div class="coach-chips" id="enemy-ults"></div>
+                </div>
+                <div id="ult-brief" class="coach-note coach-wide" hidden></div>
+              </div>
+            </details>
+            <details class="coach-details" id="situation-details">
+              <summary>Après la pose <span>Post-plant, reprise et sauvegarde</span></summary>
+              <div class="coach-detail-body coach-grid">
+                <div>
+                  <h3>Post-plant</h3>
+                  <div class="coach-fields">
+                    <label>Site du spike<select id="plant-site"></select></label>
+                    <label>Type de pose<select id="plant-mode"></select></label>
+                  </div>
+                  <button class="button secondary coach-spaced" id="show-postplant" type="button">Afficher les angles</button>
+                </div>
+                <div>
+                  <h3>Reprendre ou sauvegarder</h3>
+                  <div class="coach-fields">
+                    <label>Site du spike<select id="retake-site"></select></label>
+                    <label>Secondes estimées<input id="retake-time" type="number" min="0" max="60" value="30" inputmode="numeric"></label>
+                    <label>Alliés vivants<select id="retake-allies"></select></label>
+                    <label>Adversaires vivants<select id="retake-enemies"></select></label>
+                    <label>Utilitaires prêts<select id="retake-utility"></select></label>
+                  </div>
+                  <label class="coach-check"><input id="retake-halfway" type="checkbox"> Désamorçage déjà à moitié</label>
+                  <label class="coach-check"><input id="retake-save-arms" type="checkbox"> Armes importantes à garder</label>
+                  <p id="retake-advice" class="coach-note" aria-live="polite"></p>
+                  <button class="button secondary coach-spaced" id="show-retake" type="button">Afficher sur la carte</button>
+                </div>
+              </div>
+            </details>
+            <div class="coach-actions">
+              <label class="sr-only" for="copy-format">Format du call</label>
+              <select id="copy-format">
+                <option value="chat">Call équipe</option><option value="duo">Rappel duo</option><option value="full">Plan complet</option>
+              </select>
+              <button class="button secondary" id="copy-call" type="button">Copier</button>
+              <button class="button secondary" id="save-play" type="button" aria-pressed="false">Favori</button>
+              <button class="button secondary" id="open-match-setups" type="button">Setups</button>
+              <span id="copy-status" role="status"></span>
+              <textarea id="copy-manual" class="coach-text coach-wide" aria-label="Call à copier" readonly hidden></textarea>
+            </div>
+          </div>
           <div class="tactical-layout" id="tactical-layout">
             <div class="tactical-board">
               <div class="board-title">
@@ -415,6 +574,8 @@ legend { margin-bottom: 6px; padding: 0; }
                 <button type="button" class="button" data-map-phase="start" aria-pressed="true">Avant l’ouverture</button>
                 <button type="button" class="button" data-map-phase="contact" aria-pressed="false">Après l’ouverture</button>
                 <button type="button" class="button" data-map-phase="gear" aria-pressed="false">Utilitaires</button>
+                <button type="button" class="button" data-map-phase="postplant" aria-pressed="false" hidden>Post-plant</button>
+                <button type="button" class="button" data-map-phase="retake" aria-pressed="false" hidden>Reprise</button>
               </div>
               <div id="board" class="map-stage" aria-label="Positions proposées sur la carte"></div>
               <p class="phase-note" id="board-phase-note"></p>
@@ -465,6 +626,65 @@ legend { margin-bottom: 6px; padding: 0; }
         </div>
         <p class="composition-note">Les statistiques affichées concernent un agent sur sa carte. Les cinq agents sont recommandés pour la complémentarité de leurs rôles et la facilité de leurs enchaînements.</p>
       </section>
+      <section id="playbook" class="view" hidden>
+        <div class="page-intro"><h1>Playbook</h1><p>Prépare tes calls et enregistre les setups que tu veux retrouver en match.</p></div>
+        <section class="panel coach-section">
+          <label class="coach-select-label">Carte<select id="playbook-map"></select></label>
+          <div class="coach-card-grid" id="playbook-templates"></div>
+        </section>
+        <section class="panel coach-section">
+          <h2>Mes stratégies favorites</h2>
+          <div class="coach-card-grid" id="favorite-plays"></div>
+        </section>
+        <section class="panel coach-section">
+          <h2 id="sentinel-setups-heading">Mes setups de sentinelle</h2>
+          <div class="coach-fields">
+            <label>Agent<select id="setup-agent"></select></label>
+            <label>Site<select id="setup-site"></select></label>
+            <label>Timing<select id="setup-style"></select></label>
+          </div>
+          <div class="coach-setup-grid">
+            <div id="setup-map-board" class="map-stage" aria-label="Carte du setup"></div>
+            <div>
+              <p class="coach-note" id="setup-caption"></p>
+              <div class="coach-rep-list" id="setup-items"></div>
+              <button class="button secondary coach-spaced" id="place-custom-marker" aria-pressed="false" type="button">Ajouter un repère</button>
+              <label class="coach-input-label">Note du setup<textarea id="setup-note" class="coach-text" maxlength="400" rows="2"></textarea></label>
+              <button class="button primary coach-spaced" id="save-setup" type="button">Enregistrer le setup</button>
+            </div>
+          </div>
+          <div class="coach-card-grid" id="favorite-setups"></div>
+        </section>
+      </section>
+      <section id="progression" class="view" hidden>
+        <div class="page-intro"><h1>Progression</h1><p>Retrouve les erreurs qui reviennent et choisis quoi travailler avant ton prochain match.</p></div>
+        <section class="panel coach-section">
+          <h2>Bilan des manches</h2>
+          <div class="coach-fields">
+            <label>Carte<select id="progress-map"></select></label>
+            <label>Côté<select id="progress-side"></select></label>
+            <label>Agent<select id="progress-agent"></select></label>
+          </div>
+          <p class="coach-note" id="progress-summary"></p>
+          <div class="coach-grid" id="progress-groups"></div>
+          <h3>Causes de défaite</h3>
+          <div id="progress-causes"></div>
+        </section>
+        <section class="panel coach-section">
+          <h2>Routine de 10 minutes</h2>
+          <label class="coach-select-label">À travailler<select id="routine-topic"></select></label>
+          <ol id="routine-steps"></ol>
+          <div class="coach-inline">
+            <output id="routine-clock" aria-label="Temps restant">10:00</output>
+            <button type="button" class="button primary" id="routine-start">Démarrer</button>
+            <button type="button" class="button secondary" id="routine-reset">Réinitialiser</button>
+          </div>
+        </section>
+        <section class="panel coach-section">
+          <h2>Revoir trois manches</h2>
+          <div id="round-reviews" class="coach-card-grid"></div>
+        </section>
+      </section>
       <section id="historique" class="view" hidden>
         <div class="page-intro"><h1>Historique</h1><p>Retrouve les calls joués et les résultats du match en cours.</p></div>
         <div class="panel detail-panel"><div class="panel-header"><div class="heading-group"><span class="heading-icon orange" data-icon="history"></span><h2 id="history-title">Manches jouées</h2></div><a class="button secondary compact" href="#match">Retour au match</a></div><div id="full-history"></div></div>
@@ -510,6 +730,8 @@ legend { margin-bottom: 6px; padding: 0; }
       <button type="button" class="button" data-map-phase="start" aria-pressed="true">Avant l’ouverture</button>
       <button type="button" class="button" data-map-phase="contact" aria-pressed="false">Après l’ouverture</button>
       <button type="button" class="button" data-map-phase="gear" aria-pressed="false">Utilitaires</button>
+      <button type="button" class="button" data-map-phase="postplant" aria-pressed="false" hidden>Post-plant</button>
+      <button type="button" class="button" data-map-phase="retake" aria-pressed="false" hidden>Reprise</button>
     </div>
     <div class="map-viewport" id="map-viewport">
       <div id="expanded-board" class="map-stage" aria-label="Positions proposées sur la carte agrandie"></div>
@@ -1984,7 +2206,7 @@ function smokeEquipment(mapName, order, money) {
         ? 'Place Cove pour couvrir cette traversée si la première ligne reste ouverte.'
         : 'Courbe ton mur pour masquer le passage à l’arrivée du premier joueur.';
     }
-    const availability = money === 'eco' || index > 0 ? ' Si la couverture est disponible.' : '';
+    const availability = ['eco', 'force'].includes(money) || index > 0 ? ' Si la couverture est disponible.' : '';
     return { point: [x, y], place, number: player.number, agent: player.agent, name,
       instruction: `${cue} ${instruction}${availability}`, phase: 'contact', kind: 'smoke' };
   });
@@ -2004,6 +2226,214 @@ function withTacticalPositions(mapName, side, plan) {
     };
   });
   return { ...plan, tasks, gear };
+}
+
+const observations = {
+  push_mid: { label: 'Push Mid', side: 'attack', index: 4, call: 'Deux joueurs tiennent Mid à portée de trade. Le reste montre de la présence et attend le premier contact.' },
+  flank: { label: 'Flank rapide', side: 'attack', index: 0, call: 'Un joueur couvre le retour jusqu’au contact. Le spike reste avec le binôme qui entre.' },
+  stack_a: { label: 'Stack A', side: 'attack', index: 3, call: 'Montre A avec deux joueurs et attends leur info avant de lancer le groupe qui garde le spike.' },
+  stack_b: { label: 'Stack B', side: 'attack', index: 0, call: 'Garde le spike côté A et attends le scan avant l’exécution.' },
+  stack_c: { label: 'Stack C', side: 'attack', index: 0, call: 'Mets la pression sur A et garde un joueur pour vérifier la rotation depuis C.' },
+  retake: { label: 'Reprise groupée', side: 'attack', index: 1, call: 'Après la pose, regroupez-vous par deux et gardez un utilitaire pour couper la première vague de reprise.' },
+  fast_a: { label: 'Rush A', side: 'defense', index: 3, call: 'Deux angles se couvrent côté A. Le premier contact déclenche le deuxième joueur.' },
+  fast_b: { label: 'Rush B', side: 'defense', index: 1, call: 'Garde une réponse sur B et attends que le spike soit vu avant de vider l’autre site.' },
+  fast_c: { label: 'Rush C', side: 'defense', index: 4, call: 'Temporise vers C et demande un renfort seulement après une confirmation du contact.' },
+  fake: { label: 'Leurre et rotation', side: 'defense', index: 0, call: 'Un ancrage couvre chaque côté. Le premier bruit déclenche l’info, la confirmation du spike déclenche la rotation.' },
+  slow: { label: 'Fin de manche lente', side: 'defense', index: 4, call: 'Garde un ralentissement et un couvert pour le deuxième contact. Annonce où est le spike avant de tourner.' }
+};
+
+const defeatCauses = {
+  isolated: 'Premier duel isolé',
+  spike: 'Spike perdu',
+  rotate: 'Rotation trop tôt',
+  time: 'Manque de temps',
+  postplant: 'Post-plant perdu',
+  utility: 'Utilitaires mal coordonnés',
+  advantage: 'Avantage gâché',
+  retake: 'Reprise désynchronisée'
+};
+
+const drills = {
+  isolated: ['Travailler le trade', 'Choisis un passage et définis la distance du binôme.', 'Répète des entrées en binôme sur un signal commun.', 'Rejoue le premier duel et note le moment où le second joueur voit le même angle.'],
+  spike: ['Transporter le spike à couvert', 'Choisis un porteur dans le groupe principal et un binôme.', 'Répète une entrée, une pose protégée et une récupération depuis un couvert.', 'Pratique le call « spike au sol » avec endroit et ordre d’entrée.'],
+  rotate: ['Confirmer la rotation', 'Repère les deux points d’ancrage de la carte.', 'Répète deux leurres. Le joueur mobile attend le spike ou plusieurs contacts confirmés.', 'Compare les annonces qui suffisaient pour rester ou tourner.'],
+  time: ['Finir les manches à temps', 'Choisis deux entrées courtes sur ta carte du jour.', 'Répète un default et annonce le site assez tôt pour garder du temps de pose.', 'Rejoue une rotation courte avec une horloge visible et un appel de repli.'],
+  postplant: ['Tenir les post-plants', 'Choisis deux poses que tes alliés peuvent voir.', 'Répète deux angles croisés avec le même signal de double peek.', 'Entraîne-toi à conserver un utilitaire pour le premier contact au spike.'],
+  utility: ['Synchroniser les utilitaires', 'Décide qui donne l’info, qui coupe la ligne et qui entre.', 'Répète cinq fois le même enchaînement dans une partie personnalisée.', 'Inverse les rôles et raccourcis le call au strict nécessaire.'],
+  advantage: ['Convertir un avantage', 'Repère les angles où deux alliés se couvrent.', 'Simule plusieurs 2 contre 1 en gardant la ligne du partenaire.', 'Pratique le repli après une première élimination.'],
+  retake: ['Reprendre au même signal', 'Choisis les deux accès de reprise et qui annonce le départ.', 'Répète une reprise avec une smoke et une deuxième sans utilitaire.', 'Termine par une décision rapide de reprendre ou de sauvegarder.']
+};
+
+const ultAdvice = {
+  Astra: 'Oriente la Divagation cosmique pour séparer les entrées de reprise. Confirme ensemble de quel côté jouer.',
+  Breach: 'Annonce la zone du Séisme. Les joueurs d’entrée partent au signal sur les angles touchés.',
+  Brimstone: 'Annonce la Frappe orbitale et coupe la sortie de la zone. Garde le spike couvert pendant le déplacement adverse.',
+  Chamber: 'Choisis une ligne longue pour Tour de Force et prépare ton repli après le premier tir.',
+  Clove: 'Si Pas encore est prêt, garde un partenaire à proximité pour couvrir ton retour au contact.',
+  Cypher: 'Cherche un corps accessible à couvert avant le Vol neuronal. Attends la seconde révélation avant de déplacer le spike.',
+  Deadlock: 'Annonce la trajectoire d’Annihilation. Garde un partenaire prêt à punir la tentative de libération.',
+  Fade: 'Annonce la zone de Crépuscule. Les alliés prennent l’espace pendant que les premières lignes sont touchées.',
+  Gekko: 'Envoie Thrash depuis un couvert. Le binôme attend le signal et reprend les angles non touchés.',
+  Harbor: 'Annonce la zone de ton ultime avant d’avancer. Gardez une autre couverture pour la reprise.',
+  Hush: 'Annonce où tu comptes utiliser ton ultime et synchronise la première prise d’espace avec ton binôme.',
+  Iso: 'Annonce le duel de Kill Contract et fais couvrir ton point de retour.',
+  Jett: 'Avec Tempête de lames, prends une ligne avec un couvert de repli et garde un binôme à portée.',
+  'KAY/O': 'Annonce NULL/CMD avant l’entrée. Un allié garde ton couvert de réanimation si tu tombes.',
+  Killjoy: 'Choisis une zone couverte pour Confinement. L’équipe surveille les sorties et attend le déclenchement.',
+  Miks: 'Annonce le secteur visé et laisse les joueurs d’entrée confirmer leur signal.',
+  Neon: 'Annonce le trajet de Vitesse suprême. Le binôme suit par une ligne qui permet de reprendre ton duel.',
+  Omen: 'Annonce le point de téléportation et exige une confirmation de l’angle. Garde l’option d’annuler.',
+  Phoenix: 'Lance Revanche depuis un couvert que l’équipe peut protéger. Annonce ce que tu vois avant la fin.',
+  Raze: 'Annonce la Roquette avant de passer et demande à ton binôme de tenir la sortie du défenseur.',
+  Reyna: 'Annonce Impératrice et cherche un duel que ton binôme peut reprendre. Regroupe après le contact.',
+  Sage: 'Choisis un corps couvert pour Résurrection et demande à un partenaire de garder l’angle de reprise.',
+  Skye: 'Annonce Traqueurs avant d’avancer. Utilisez leur direction pour choisir la route sûre.',
+  Sova: 'Ancre-toi à couvert avant Fureur du chasseur. Fais annoncer la position de la cible ou du spike.',
+  Tejo: 'Annonce la trajectoire d’Armageddon. Le groupe tient les sorties et entre après la vague.',
+  Veto: 'Annonce l’activation de ton ultime et la ligne que ton binôme doit couvrir.',
+  Viper: 'Place ton Nid autour de la pose ou de l’entrée à contrôler et annonce les limites au groupe.',
+  Vyse: 'Déclenche ton ultime juste avant le passage de l’équipe, pour exploiter la fenêtre sans armes principales.',
+  Waylay: 'Annonce la ligne de Convergence et fais confirmer le signal avant le départ des deux joueurs.',
+  Yoru: 'Reconnais l’autre accès avec Transfert dimensionnel. Annonce la sortie avant que ton équipe s’engage.'
+};
+
+const ultCounters = {
+  Breach: 'Écartez vos angles pour éviter que le même séisme touche toute l’entrée. Un joueur garde une sortie.',
+  Brimstone: 'Évitez de tous tenir le même couvert. Prévoyez votre sortie si la frappe tombe sur le spike.',
+  Fade: 'Gardez un joueur en deuxième ligne pour annoncer le contact si l’équipe de tête est touchée.',
+  'KAY/O': 'Gardez de la distance entre les utilitaires décisifs. Si vous êtes supprimés, retombez sur les duels en binôme.',
+  Killjoy: 'Repérez la zone du Confinement. Décidez ensemble de détruire le dispositif depuis un couvert ou de céder la zone.',
+  Raze: 'Au signal de la roquette, séparez les positions et gardez un couvert latéral.',
+  Sage: 'Après une élimination, surveillez la ligne du corps depuis un couvert si l’équipe peut garder l’angle à deux.',
+  Sova: 'En post-plant, séparez les lignes et changez de couvert si la première impulsion touche votre position.',
+  Tejo: 'Repérez la trajectoire d’Armageddon et sortez sur le côté. Gardez une autre entrée pour reprendre.',
+  Viper: 'Si son Nid couvre le spike, attendez un partenaire et prenez deux angles sur la limite avant d’entrer.'
+};
+
+function roundId() {
+  return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function getRead(side, map, history) {
+  const recent = history.filter(round => round.side === side && (!round.map || round.map === map)).slice(-4);
+  const counts = new Map();
+  for (const round of recent) {
+    for (const key of new Set(round.observed || [])) {
+      if (observations[key]?.side === side) counts.set(key, (counts.get(key) || 0) + 1);
+    }
+  }
+  const strongest = [...counts].reverse().sort((a, b) => b[1] - a[1])[0];
+  return strongest ? { ...observations[strongest[0]], count: strongest[1], key: strongest[0] } : null;
+}
+
+function roundPlans(state) {
+  const { config, history, offset, economy, fixedIndex } = state;
+  const match = getMatch(config, history);
+  const first = strategyFor(config, history, offset, economy, fixedIndex);
+  const candidates = Array.from({ length: strategyCounts[match.side] }, (_, index) =>
+    strategyFor(config, history, 0, economy, index)).filter(plan => plan.index !== first.index);
+  const otherSite = candidates.find(plan => plan.site !== first.site && plan.type !== 'Lurk') ||
+    candidates.find(plan => plan.type !== first.type) || candidates[0];
+  const cue = match.side === 'attack'
+    ? `Bascule vers le plan B si ${first.site} est confirmé trop chargé ou si vous manquez de couverture. Garde le spike avec un binôme et vérifie le nouveau passage.`
+    : `Garde le plan A jusqu’à l’info confirmée. Si les adversaires prennent l’espace vers ${otherSite.site}, annonce « plan B » et ne libère l’autre site qu’au spike ou au contact confirmé.`;
+  return { first, second: otherSite, cue, active: state.planChoice === 'B' ? otherSite : first };
+}
+
+function compactCall(plan) {
+  if (plan.money === 'eco' || plan.money === 'force') return plan.call;
+  if (plan.type === 'Fake') return `Montrez A à deux. Le spike attend avec les trois autres avant le call ${plan.site}.`;
+  if (plan.type === 'Lurk') return `Quatre sur ${plan.site} avec le spike. Le lurk attend votre premier contact.`;
+  if (plan.type === 'Default') return `Répartissez-vous et cherchez l’info. Regroupez-vous au site annoncé avec le spike.`;
+  if (plan.side === 'defense') return plan.call;
+  return `On joue ${plan.site}. On attend l’info et la couverture, puis on entre ensemble.`;
+}
+
+function duoBrief(plan, profile) {
+  const me = plan.tasks.find(task => task.number === profile.player && task.agent);
+  const mate = plan.tasks.find(task => task.number === profile.duo && task.number !== profile.player && task.agent);
+  const after = task => `${task.agent} · ${task.label} vers ${task.position}`;
+  if (!me || !mate) return null;
+  const cue = me.lane === mate.lane
+    ? 'Attendez que vous soyez tous les deux prêts. Le second garde une ligne sur le premier duel.'
+    : 'Annoncez chacun « prêt ». Le contact du groupe principal donne le signal au joueur décalé.';
+  return { me: after(me), mate: after(mate), cue, team: compactCall(plan) };
+}
+
+function buyBrief(money, side) {
+  if (money === 'eco') return side === 'attack'
+    ? 'Éco · Cherchez une pose et un duel court à deux. Gardez des crédits pour l’achat suivant.'
+    : 'Éco · Jouez près d’un couvert en binôme. Récupérez une arme seulement si un allié couvre sa ligne.';
+  if (money === 'force') return 'Petit achat · Choisissez des lignes courtes. Gardez une couverture et une info pour le premier duel.';
+  if (money === 'pistol') return 'Pistol · Mettez votre premier utilitaire au service du binôme et reprenez le duel immédiatement.';
+  if (money === 'full') return 'Achat complet · Synchronisez info, couverture et entrée. Gardez une ressource pour la reprise.';
+  return 'Vérifie l’achat avec ton équipe pour adapter les distances de duel et les utilitaires.';
+}
+
+function getRetake(mapName, selectedSite, situation) {
+  const { allies, enemies, time, utility, saveArms, halfway } = situation;
+  const map = maps[mapName];
+  const route = map[selectedSite];
+  const entry1 = route.cut[0];
+  const entry2 = [route.cut[1], route.cover, route.split].find(point => point !== entry1);
+  const minTime = halfway ? 3.5 : 7;
+  const approach = enemies === 0 ? 0 : (allies >= 2 && utility > 0 ? 7 : 12);
+  let title = 'Reprendre ensemble';
+  let action = `Synchronisez ${entry1} et ${entry2}. Le joueur qui annonce « prêt » lance la couverture, l’autre débouche au signal.`;
+  if (!allies) {
+    title = 'Manche terminée';
+    action = 'Il ne reste aucun allié pour reprendre le site.';
+  } else if (time < minTime) {
+    title = 'Sauvegarder';
+    action = 'Le temps indiqué est trop court pour finir le désamorçage. Repliez-vous en couvrant le retour.';
+  } else if (!enemies) {
+    title = 'Désamorcer';
+    action = 'Rejoins le spike sans détour. Le premier arrivé désamorce, le reste protège la sortie.';
+  } else if (time < minTime + approach || (saveArms && allies + (utility > 0 ? 1 : 0) < enemies)) {
+    title = 'Sauvegarder';
+    action = 'La reprise risque de coûter trop de temps ou d’armes. Repliez-vous par un accès couvert et gardez vos trades.';
+  } else if (allies === 1) {
+    title = 'Reprise en solo';
+    action = `Prends une première info depuis ${entry1}. Si l’angle est libre, avance à couvert vers le spike.`;
+  }
+  return { title, action, spots: title.startsWith('Repr') ? [
+    { name: 'Entrée 1', place: entry1 }, ...(allies >= 2 && entry2 ? [{ name: 'Entrée 2', place: entry2 }] : [])
+  ] : title === 'Désamorcer' ? [{ name: 'Site du spike', place: route.anchor }] : [] };
+}
+
+const plantChoices = { open: 'Visible depuis l’entrée', cover: 'Pose à couvert', split: 'Visible depuis le deuxième accès' };
+
+function postPlant(mapName, site, mode, base) {
+  const route = maps[mapName][site];
+  const outside = mode === 'split' ? route.split : route.plant;
+  const pair = mode === 'cover' ? [route.anchor, route.cover] : [outside, route.anchor];
+  const fallback = route.staging;
+  const roles = [
+    ['Premier contact', pair[0], 'Annonce le premier toucher du spike. Garde ton angle avec ton binôme.'],
+    ['Reprise du duel', pair[1], 'Tiens l’angle du premier joueur. Sortez ensemble à son signal.'],
+    ['Couverture', route.anchor, 'Conserve une couverture pour isoler la première reprise.'],
+    ['Surveillance du retour', fallback, 'Surveille le retour jusqu’au contact, puis rejoins depuis une ligne sûre.'],
+    ['Denial du spike', mode === 'cover' ? route.anchor : outside, 'Conserve ton utilitaire si disponible pour retarder le désamorçage.']
+  ];
+  const bySlot = assignSlots(base.tasks.map(task => task.agent || ''));
+  const tasks = slots.map(([key], index) => {
+    const [label, position, action] = roles[index];
+    return { ...bySlot[key], label, position, action };
+  }).sort((a, b) => a.number - b.number);
+  return { tasks, gear: [], site, finish: `Pose ${plantChoices[mode].toLowerCase()} sur ${site}. Le duo se couvre entre ${pair.join(' et ')} après avoir vérifié ses lignes en jeu.` };
+}
+
+function matchRounds(match) {
+  return match.history.map((round, index) => ({
+    ...round,
+    roundNumber: index + 1,
+    ref: round.id || `${match.id}-${index + 1}`,
+    map: round.map || match.config.map
+  }));
+}
+
+function tallyRounds(rounds) {
+  return { won: rounds.filter(round => round.result === 'win').length, total: rounds.length };
 }
 
 const roles = {
@@ -2038,7 +2468,7 @@ function getMatch(config, history) {
   const side = number <= 12 || (number >= 25 && number % 2 === 1)
     ? config.side
     : opposite[config.side];
-  return { wins, losses, number, side, finished, overtime: number >= 25 };
+  return { wins, losses, number, side, map: config.map, finished, overtime: number >= 25 };
 }
 
 function route(entry, staging, split, anchor, cover, cut, plant) {
@@ -2331,7 +2761,7 @@ const holdUtility = {
   Veto: 'Garde l’utilitaire de ralentissement pour empêcher un deuxième joueur de suivre.'
 };
 
-const economyLabels = { auto: 'Selon la manche', full: 'Achat complet', eco: 'Éco / petit achat' };
+const economyLabels = { auto: 'Selon la manche', full: 'Achat complet', force: 'Petit achat', eco: 'Éco' };
 const slots = [
   ['entry', 'duelist'],
   ['info', 'initiator'],
@@ -2427,7 +2857,7 @@ function attackPlan(map, team, index, money) {
       `${supports} ${split ? 'Attends le « prêt » du groupe principal avant de déboucher.' : `Si tu portes le spike, pose pour ${target.plant} une fois le site sécurisé.`}`]
   };
   if (money === 'pistol') positions.flex[2] += ' Au pistol, reste au contact du premier joueur pour reprendre le duel.';
-  const lowBuy = money === 'eco' ? {
+  const lowBuy = ['eco', 'force'].includes(money) ? {
     entry: `Reste en binôme sur ${target.entry}. Évite la ligne longue jusqu’au premier utilitaire allié.`,
     info: 'Dépense une seule info en début de manche. Annonce la cible la plus proche et fais grouper le binôme.',
     smokes: `Si tu as une couverture, isole ${target.cut[0]}. Garde les autres crédits pour la manche d’achat.`,
@@ -2461,7 +2891,7 @@ function attackPlan(map, team, index, money) {
     : `on garde un œil sur ${target.cut[0]}`;
   const entryCall = team.entry.agent ? `${team.entry.agent} entre au signal` : 'le binôme entre au signal';
   const call = lowBuy
-    ? `Éco sur ${site}. On reste groupés vers ${target.entry} et on reprend le premier duel.`
+    ? `${money === 'force' ? 'Petit achat' : 'Éco'} sur ${site}. On reste groupés vers ${target.entry} et on reprend le premier duel.`
     : bluff
       ? `Deux font le fake A. Trois attendent vers ${target.entry} avec le spike et entrent si la défense tourne.`
       : lurk
@@ -2472,7 +2902,7 @@ function attackPlan(map, team, index, money) {
         ? `${site} par ${target.entry} et ${target.split}. On entre ensemble au signal.`
         : `${site} par ${target.entry}. ${infoCall}, ${smokeCall}, ${entryCall}.`;
   return {
-    title: lowBuy ? `Éco groupée sur ${site}` : title,
+    title: lowBuy ? `${money === 'force' ? 'Petit achat' : 'Éco groupée'} sur ${site}` : title,
     type: lowBuy ? 'Jeu court' : ['Exécution', 'Jeu lent', 'Split', 'Fake', 'Default', 'Lurk'][index],
     description: lowBuy ? `Joue à courte distance depuis ${target.entry}. Le groupe cherche une pose et des duels reprenables.` : trigger,
     call,
@@ -2520,7 +2950,7 @@ function defensePlan(mapName, map, team, index, money) {
         : `Reprends le duel de ton ancre près de ${far.cover}, puis rassemble-toi avec l’équipe si le spike est confirmé.`]
   };
   if (money === 'pistol') positions.entry[2] += ' Joue le premier contact à portée de reprise au pistol.';
-  const lowBuy = money === 'eco' ? {
+  const lowBuy = ['eco', 'force'].includes(money) ? {
     entry: `Tiens un angle court près de ${target.anchor}, avec un partenaire prêt à reprendre le duel.`,
     info: `Prends une info vers ${target.entry}, puis recule immédiatement à couvert.`,
     smokes: `Conserve ta couverture si tu en as une pour couper ${target.entry} au contact.`,
@@ -2564,10 +2994,10 @@ function defensePlan(mapName, map, team, index, money) {
     `On ralentit le contact vers ${target.entry}. On garde un utilitaire pour la seconde vague.`
   ];
   return {
-    title: lowBuy ? 'Éco en angles courts' : ['Défense équilibrée', `Reprise du site ${favored}`, 'Info et repli', 'Angles croisés sur A', `Temporisation sur ${favored}`][index],
+    title: lowBuy ? (money === 'force' ? 'Petit achat en angles courts' : 'Éco en angles courts') : ['Défense équilibrée', `Reprise du site ${favored}`, 'Info et repli', 'Angles croisés sur A', `Temporisation sur ${favored}`][index],
     type: lowBuy ? 'Jeu court' : ['Standard', 'Reprise', 'Prise d’info', 'Duel à deux', 'Temporisation'][index],
     description: lowBuy ? 'Joue à portée de reprise. Ferme un angle avec l’utilitaire disponible et garde les deux côtés couverts.' : descriptions[index],
-    call: lowBuy ? `Éco défense. On tient des angles courts vers ${target.anchor} et ${far.anchor} pour jouer à deux.` : calls[index],
+    call: lowBuy ? `${money === 'force' ? 'Petit achat' : 'Éco'} défense. On tient des angles courts vers ${target.anchor} et ${far.anchor} pour jouer à deux.` : calls[index],
     tasks: makeTasks(positions, team, lowBuy, lanes),
     smokeOrders,
     site: favored,
@@ -2596,6 +3026,11 @@ function strategyOrder(match, history) {
     const shift = (match.number - 1) % order.length;
     order = order.slice(shift).concat(order.slice(0, shift));
   }
+  const read = getRead(match.side, match.map, history);
+  if (!pistol && read?.count >= 2 && !(read.key.endsWith('_c') && !maps[match.map].C)) {
+    const target = read.key === 'fast_b' && maps[match.map].C ? 0 : read.index;
+    order = [target, ...order.filter(index => index !== target)];
+  }
   return order;
 }
 
@@ -2605,14 +3040,14 @@ function attackPresetOffset(config, history, preset) {
   return strategyOrder(match, history).indexOf(attackPresets[preset].index);
 }
 
-function strategyFor(config, history, offset, economy = 'auto') {
+function strategyFor(config, history, offset, economy = 'auto', fixedIndex = null) {
   const match = getMatch(config, history);
   const map = maps[config.map];
   const order = strategyOrder(match, history);
   const pistol = match.number === 1 || match.number === 13;
   const money = economy === 'auto' ? (pistol ? 'pistol' : 'regular') : economy;
   const team = assignSlots(config.agents);
-  const index = order[offset % order.length];
+  const index = order.includes(fixedIndex) ? fixedIndex : order[offset % order.length];
   if (match.side === 'attack' && index === attackPresets.lurk.index && team.anchor.agent === 'Sage' &&
       ['Viper', 'Omen', 'Astra', 'Yoru'].includes(team.flex.agent)) {
     [team.anchor, team.flex] = [team.flex, team.anchor];
@@ -2620,7 +3055,15 @@ function strategyFor(config, history, offset, economy = 'auto') {
   const plan = match.side === 'attack'
     ? attackPlan(map, team, index, money)
     : defensePlan(config.map, map, team, index, money);
-  return withTacticalPositions(config.map, match.side, { ...plan, pistol, money });
+  const read = getRead(match.side, config.map, history);
+  if (read?.key === 'push_mid' && read.count >= 2 && plan.type === 'Default') {
+    plan.tasks = plan.tasks.map(task => task.number === team.flex.number
+      ? { ...task, lane: 'M', position: map.mid, label: 'Trade au Mid',
+        action: 'Attends le push avec le joueur d’info depuis un couvert. Annonce le duel avant de regrouper.' } : task);
+    plan.call = read.call;
+    plan.description = read.call;
+  }
+  return withTacticalPositions(config.map, match.side, { ...plan, pistol, money, index, side: match.side });
 }
 
 const icons = {
@@ -2655,7 +3098,11 @@ function icon(name) {
 
 const get = id => document.getElementById(id);
 const storageKey = 'roundcall-match-v1';
-const initial = { config: { map: defaultMap, side: 'defense', agents: [...recommendations[defaultMap].picks] }, history: [], offset: 0, economy: 'auto' };
+const initial = {
+  config: { map: defaultMap, side: 'defense', agents: [...recommendations[defaultMap].picks] },
+  history: [], matchId: roundId(), offset: 0, fixedIndex: null, planChoice: 'A', economy: 'auto',
+  observed: [], allyUlts: [], enemyUlts: [], advantage: false
+};
 let state = initial;
 let quickMode = false;
 let storageAvailable = true;
@@ -2667,7 +3114,7 @@ try {
       && Array.isArray(saved.history) && saved.history.every(round => round && ['win', 'loss'].includes(round.result)
         && Object.hasOwn(sideLabel, round.side) && typeof round.title === 'string' && Number.isInteger(round.offset) && round.offset >= 0)
       && Number.isInteger(saved.offset) && saved.offset >= 0) {
-    state = { ...saved, economy: Object.hasOwn(economyLabels, saved.economy) ? saved.economy : 'auto' };
+    state = { ...initial, ...saved, economy: Object.hasOwn(economyLabels, saved.economy) ? saved.economy : 'auto' };
   }
 } catch {
   // A fresh match can be used if the saved data is unreadable.
@@ -2724,7 +3171,9 @@ let selectedGear = null;
 const phaseDetails = {
   start: 'Repères d’attente côté allié. Vérifie la limite visible de ta barrière en jeu.',
   contact: 'Les points indiquent les positions à rejoindre une fois la manche lancée.',
-  gear: 'Cercles pour les smokes, losanges pour les équipements. Touche un repère pour choisir quoi placer et quand.'
+  gear: 'Cercles pour les smokes, losanges pour les équipements. Touche un repère pour choisir quoi placer et quand.',
+  postplant: 'Les portraits montrent les angles et les rôles après la pose sélectionnée.',
+  retake: 'Les repères montrent les accès proposés selon les infos saisies.'
 };
 
 function pinPositions(anchors) {
@@ -2770,7 +3219,7 @@ function renderMap(container, map, plan) {
   base.src = image;
   base.alt = `Plan de ${map} vu de dessus`;
   base.draggable = false;
-  const anchors = plan.tasks.map(task => mapPhase === 'contact' ? points[task.position] : task.start.point);
+  const anchors = plan.tasks.map(task => ['contact', 'postplant'].includes(mapPhase) ? points[task.position] : task.start.point);
   const displayPoint = pinPositions(anchors);
   const items = Object.keys(maps[map]).filter(key => /^[A-C]$/.test(key)).map(site => {
     const label = el('span', site, 'site-label');
@@ -2800,7 +3249,7 @@ function renderMap(container, map, plan) {
     const pin = el('button', '', `map-pin ${task.role || 'unassigned'}`);
     pin.type = 'button';
     pin.dataset.player = task.number;
-    const location = mapPhase === 'contact' ? task.position : task.start.label;
+    const location = ['contact', 'postplant'].includes(mapPhase) ? task.position : task.start.label;
     pin.setAttribute('aria-label', `${playerName(task)} · ${location}`);
     pin.title = `${playerName(task)} · ${location}`;
     pin.classList.toggle('dimmed', mapPhase === 'gear' && !plan.gear.some(item => item.number === task.number));
@@ -2869,10 +3318,13 @@ function renderSelection() {
     element.classList.toggle('selected', selected);
     element.setAttribute('aria-pressed', selected);
   }
-  const task = currentPlan.tasks.find(player => player.number === activePlayer);
+  const task = (mapPhase === 'postplant' ? postPlantView(currentPlan) : currentPlan).tasks.find(player => player.number === activePlayer);
   const gear = selectedGear === null ? null : currentPlan.gear[selectedGear];
   const details = [];
-  if (gear && mapPhase === 'gear') {
+  if (mapPhase === 'retake') {
+    const advice = retakeView();
+    details.push(advice.title, advice.action);
+  } else if (gear && mapPhase === 'gear') {
     details.push(
       `${gear.agent} · ${gear.name} · ${gear.place}`,
       `${gear.phase === 'start' ? 'Avant l’ouverture, si l’utilitaire est disponible' : 'Après l’ouverture'}. ${gear.instruction}`
@@ -2894,12 +3346,21 @@ function renderSelection() {
 }
 
 function renderBoards(map, plan) {
-  renderMap(get('board'), map, plan);
-  if (expandedMap.open) renderMap(get('expanded-board'), map, plan);
-  for (const button of document.querySelectorAll('[data-map-phase]')) {
-    button.setAttribute('aria-pressed', button.dataset.mapPhase === mapPhase);
+  for (const id of expandedMap.open ? ['board', 'expanded-board'] : ['board']) {
+    const board = get(id);
+    if (mapPhase === 'retake') {
+      renderCoachMap(board, map, retakeView().spots);
+    } else {
+      renderMap(board, map, mapPhase === 'postplant' ? postPlantView(plan) : plan);
+    }
   }
-  for (const id of ['board-phase-note', 'expanded-phase-note']) get(id).textContent = phaseDetails[mapPhase];
+  for (const button of document.querySelectorAll('[data-map-phase]')) {
+    const phase = button.dataset.mapPhase;
+    button.setAttribute('aria-pressed', phase === mapPhase);
+    if (phase === 'postplant' || phase === 'retake') button.hidden = !situationViewed.has(phase);
+  }
+  const note = mapPhase === 'postplant' ? postPlantView(plan).finish : phaseDetails[mapPhase];
+  for (const id of ['board-phase-note', 'expanded-phase-note']) get(id).textContent = note;
   const list = get('board-equipment-list');
   list.hidden = mapPhase !== 'gear' || !plan.gear.length;
   list.replaceChildren(...(mapPhase === 'gear'
@@ -2980,9 +3441,10 @@ function renderHistory(container, compact, limit) {
 }
 
 function render() {
-  const { config, history, offset, economy } = state;
+  const { config, history, economy } = state;
   const match = getMatch(config, history);
-  const strategy = strategyFor(config, history, offset, economy);
+  const plans = roundPlans(state);
+  const strategy = plans.active;
   const side = sideLabel[match.side];
   get('round-number').textContent = match.finished ? (match.wins > match.losses ? 'Victoire' : 'Défaite') : `Manche ${String(match.number).padStart(2, '0')}`;
   get('match-status').textContent = match.finished ? 'MATCH TERMINÉ' : match.overtime ? 'PROLONGATION' : match.number === 13 ? 'CHANGEMENT DE CÔTÉ' : 'MATCH EN COURS';
@@ -3016,8 +3478,9 @@ function render() {
   get('strategy-title').closest('.strategy').classList.toggle('quick-mode', quickMode && !match.finished);
   get('strategy-description').textContent = match.finished
     ? 'Retrouve les calls joués dans l’historique ou démarre un nouveau match.'
-    : quickMode ? strategy.call : strategy.description;
+    : quickMode ? compactCall(strategy) : strategy.description;
   get('tactical-layout').hidden = match.finished;
+  renderCoachLive(match, plans);
   if (!match.finished) {
     selectedGear = null;
     renderPlans(config.map, strategy);
@@ -3031,12 +3494,18 @@ function render() {
 }
 
 function record(result) {
-  const { config, history, offset, economy } = state;
+  const { config, history, offset, economy, fixedIndex, planChoice, observed, allyUlts, enemyUlts, advantage } = state;
   const match = getMatch(config, history);
   if (match.finished) return;
-  const strategy = strategyFor(config, history, offset, economy);
-  state = { config, history: [...history, { result, title: strategy.title, side: match.side, offset, economy }], offset: 0, economy: 'auto' };
-  mapPhase = 'start';
+  const strategy = roundPlans(state).active;
+  const round = {
+    id: roundId(), result, title: strategy.title, side: match.side, map: config.map,
+    offset, economy, fixedIndex, planChoice, observed, allyUlts, enemyUlts, advantage,
+    agent: config.agents[coachData.profile.player - 1] || '', cause: null
+  };
+  state = { ...state, history: [...history, round], offset: 0, fixedIndex: null, planChoice: 'A',
+    economy: 'auto', observed: [], allyUlts: [], enemyUlts: [], advantage: false };
+  resetSituations();
   save();
   render();
   const score = getScore(state.history);
@@ -3048,14 +3517,19 @@ get('loss').addEventListener('click', () => record('loss'));
 get('undo').addEventListener('click', () => {
   const last = state.history.at(-1);
   if (!last) return;
-  state = { ...state, history: state.history.slice(0, -1), offset: last.offset, economy: last.economy || 'auto' };
+  state = { ...state, history: state.history.slice(0, -1), offset: last.offset,
+    fixedIndex: last.fixedIndex ?? null, planChoice: last.planChoice || 'A', economy: last.economy || 'auto',
+    observed: last.observed || [], allyUlts: last.allyUlts || [], enemyUlts: last.enemyUlts || [], advantage: !!last.advantage };
+  resetSituations();
   save();
   render();
   announce('Dernier résultat annulé.');
 });
 get('alternate').addEventListener('click', () => {
   const { side } = getMatch(state.config, state.history);
-  state = { ...state, offset: (state.offset + 1) % strategyCounts[side] };
+  const index = roundPlans(state).active.index;
+  const order = strategyOrder(getMatch(state.config, state.history), state.history);
+  state = { ...state, offset: (order.indexOf(index) + 1) % strategyCounts[side], fixedIndex: null, planChoice: 'A' };
   mapPhase = 'start';
   save();
   render();
@@ -3078,6 +3552,7 @@ let creating = false;
 let selectedCompositionStyle = 'balanced';
 let selectedPreset = 'direct';
 let pendingPreset = null;
+let pendingPlay = null;
 const practiceMaps = Object.keys(maps).filter(map => !rankedMaps.includes(map)).sort();
 const compositionSelect = get('composition-map');
 for (const select of [get('map-select'), compositionSelect]) {
@@ -3174,8 +3649,10 @@ const agentFields = Array.from({ length: 5 }, (_, index) => {
 
 function updateOpeningSummary() {
   const summary = get('opening-summary');
-  summary.hidden = !pendingPreset || get('side-select').value !== 'attack';
-  summary.textContent = summary.hidden ? '' : `Première manche en attaque · ${attackPresets[pendingPreset].label}`;
+  const side = get('side-select').value;
+  const title = pendingPlay?.side === side ? pendingPlay.title : pendingPreset && side === 'attack' ? attackPresets[pendingPreset].label : '';
+  summary.hidden = !title;
+  summary.textContent = title ? `Plan de départ · ${title}` : '';
 }
 
 get('side-select').addEventListener('change', updateOpeningSummary);
@@ -3187,11 +3664,12 @@ function configure(newMatch, recommendation) {
   get('form-error').textContent = '';
   get('replace-notice').hidden = !state.history.length;
   get('replace-notice').textContent = newMatch
-    ? 'Le nouveau match remplacera le score et l’historique du match actuel.'
+    ? 'Le match en cours sera conservé dans Progression.'
     : 'Les manches déjà jouées garderont leurs calls dans l’historique.';
   pendingPreset = recommendation?.preset || null;
+  pendingPlay = recommendation?.play || null;
   get('map-select').value = recommendation?.map || state.config.map;
-  get('side-select').value = pendingPreset ? 'attack' : state.config.side;
+  get('side-select').value = pendingPlay?.side || (pendingPreset ? 'attack' : state.config.side);
   updateOpeningSummary();
   const picks = recommendation?.picks || state.config.agents;
   agentFields.forEach((select, index) => { select.value = picks[index]; });
@@ -3217,15 +3695,24 @@ get('match-form').addEventListener('submit', event => {
     return;
   }
   const config = { map: get('map-select').value, side: get('side-select').value, agents: picks };
-  const history = creating ? [] : state.history;
+  if (creating) archiveCurrentMatch();
+  const history = creating ? [] : state.history.map(round => ({
+    ...round, map: round.map || state.config.map
+  }));
+  const opening = pendingPlay?.side === config.side && pendingPlay.map === config.map ? pendingPlay : null;
   state = {
+    ...state,
     config,
     history,
+    matchId: creating ? roundId() : state.matchId,
     offset: attackPresetOffset(config, history, pendingPreset),
-    economy: creating ? 'auto' : state.economy
+    fixedIndex: opening?.index ?? null,
+    planChoice: 'A',
+    economy: opening?.economy || (creating ? 'auto' : state.economy),
+    observed: [], allyUlts: [], enemyUlts: [], advantage: false
   };
   activePlayer = 1;
-  mapPhase = 'start';
+  resetSituations();
   save();
   dialog.close();
   if (creating) location.hash = 'match';
@@ -3233,7 +3720,7 @@ get('match-form').addEventListener('submit', event => {
   announce(creating ? 'Nouveau match démarré.' : 'Configuration enregistrée.');
 });
 
-const pages = { match: 'Tableau de match', compositions: 'Compositions', historique: 'Historique', conseils: 'Conseils pratiques' };
+const pages = { match: 'Tableau de match', compositions: 'Compositions', playbook: 'Playbook', progression: 'Progression', historique: 'Historique', conseils: 'Conseils pratiques' };
 function navigate() {
   const hash = location.hash.slice(1);
   const active = Object.hasOwn(pages, hash) ? hash : 'match';
@@ -3246,21 +3733,736 @@ function navigate() {
     else link.removeAttribute('aria-current');
   }
   get('page-label').textContent = pages[active];
+  renderCoachPage(active);
   window.scrollTo(0, 0);
 }
 
 document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon); });
 window.addEventListener('hashchange', navigate);
-save();
-render();
-renderComposition();
-navigate();
+function initRoundcall() {
+  save();
+  render();
+  renderComposition();
+  navigate();
+}
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(error => {
     console.warn('Le mode hors ligne de Roundcall est indisponible.', error);
   });
 }
+
+const coachKey = 'roundcall-coach-v1';
+const emptyCoachData = { profile: { player: 0, duo: 0 }, archive: [], plays: [], setups: [], reviews: {} };
+let coachData = emptyCoachData;
+try {
+  const saved = JSON.parse(localStorage.getItem(coachKey));
+  if (saved && Array.isArray(saved.archive) && Array.isArray(saved.plays) && Array.isArray(saved.setups)) {
+    coachData = { ...emptyCoachData, ...saved, profile: { ...emptyCoachData.profile, ...saved.profile } };
+  }
+} catch {
+  // A new training log is available if local data cannot be read.
+}
+
+function saveCoach() {
+  try {
+    localStorage.setItem(coachKey, JSON.stringify(coachData));
+  } catch {
+    storageAvailable = false;
+    announce('La sauvegarde locale de la progression est indisponible.');
+  }
+}
+
+function archiveCurrentMatch() {
+  if (!state.history.length) return;
+  const previous = { id: state.matchId, config: state.config, history: state.history };
+  coachData.archive = [...coachData.archive.filter(match => match.id !== previous.id), previous];
+  saveCoach();
+}
+
+function setOptions(id, items, preferred) {
+  const field = get(id);
+  const old = preferred ?? field.value;
+  const list = items.map(([value, name]) => [String(value), name]);
+  if (field.options.length !== list.length || list.some(([value, name], index) =>
+    value !== field.options[index]?.value || name !== field.options[index]?.text)) {
+    field.replaceChildren(...list.map(([value, name]) => new Option(name, value)));
+  }
+  if (list.some(([value]) => value === String(old))) field.value = old;
+  return field.value;
+}
+
+function coachButton(label, action, className = 'button secondary') {
+  const button = el('button', label, className);
+  button.type = 'button';
+  button.addEventListener('click', action);
+  return button;
+}
+
+function chip(button, pressed) {
+  button.setAttribute('aria-pressed', pressed);
+  return button;
+}
+
+function toggleCurrent(key, value, button) {
+  const selected = !state[key].includes(value);
+  state = { ...state, [key]: selected ? [...state[key], value] : state[key].filter(item => item !== value) };
+  save();
+  if (button) button.setAttribute('aria-pressed', selected);
+}
+
+function renderLoss() {
+  const last = state.history.at(-1);
+  get('coach-loss').hidden = last?.result !== 'loss';
+  if (last?.result !== 'loss') return;
+  const chips = Object.entries(defeatCauses).map(([key, label]) => {
+    const button = coachButton(label, () => {
+      const current = state.history.at(-1);
+      if (current?.result !== 'loss') return;
+      current.cause = current.cause === key ? null : key;
+      save();
+      for (const other of get('loss-causes').children) other.setAttribute('aria-pressed', other.dataset.cause === current.cause);
+      announce(current.cause ? 'Cause de défaite enregistrée.' : 'Cause de défaite effacée.');
+    }, 'button coach-chip');
+    button.dataset.cause = key;
+    return chip(button, last.cause === key);
+  });
+  get('loss-causes').replaceChildren(...chips);
+}
+
+function renderUlts(plan) {
+  const allies = state.allyUlts.filter(agent => state.config.agents.includes(agent));
+  const box = get('ult-brief');
+  const enemies = state.enemyUlts.map(agent => el('p',
+    `Face à ${agent} · ${ultCounters[agent] || 'Montrez une première présence depuis un couvert et gardez une réponse si l’ultime part.'}`));
+  box.hidden = !allies.length && !enemies.length;
+  box.replaceChildren(...allies.map(agent => el('p', `${agent} · ${ultAdvice[agent] || 'Annonce le secteur visé et le signal avant le contact.'}`)),
+    ...enemies);
+  if (allies.length) box.prepend(el('strong', `Coordonne les ultimes avec le plan du site ${plan.site}`));
+}
+
+function renderDuo(plan) {
+  const duo = duoBrief(plan, coachData.profile);
+  const box = get('duo-brief');
+  box.hidden = !duo;
+  if (duo) box.replaceChildren(el('p', `Toi · ${duo.me}`), el('p', `Ton duo · ${duo.mate}`),
+    el('p', duo.cue), el('p', `À annoncer à l’équipe · ${duo.team}`));
+}
+
+function renderCoachLive(match, plans) {
+  renderLoss();
+  get('coach-live').hidden = match.finished;
+  if (match.finished) return;
+  const { active, first, second, cue } = plans;
+  get('plan-a-label').textContent = first.title;
+  get('plan-b-label').textContent = second.title;
+  get('plan-switch-cue').textContent = cue;
+  get('play-plan-a').setAttribute('aria-pressed', state.planChoice !== 'B');
+  get('play-plan-b').setAttribute('aria-pressed', state.planChoice === 'B');
+  const read = getRead(match.side, state.config.map, state.history);
+  const insight = get('coach-read');
+  insight.hidden = !read;
+  if (read) insight.textContent = `${read.label} · ${read.count} manche${read.count > 1 ? 's' : ''} signalée${read.count > 1 ? 's' : ''}. ${read.count === 1 ? 'À confirmer. ' : ''}${read.call}`;
+
+  get('opponent-observations').replaceChildren(...Object.entries(observations)
+    .filter(([key, item]) => item.side === match.side && (!key.endsWith('_c') || maps[match.map].C))
+    .map(([key, item]) => {
+      const button = coachButton(item.label, () => toggleCurrent('observed', key, button), 'button coach-chip');
+      return chip(button, state.observed.includes(key));
+    }));
+  get('round-advantage').checked = state.advantage;
+
+  const players = state.config.agents.flatMap((agent, index) => agent ? [[index + 1, agent]] : []);
+  setOptions('my-agent', [[0, 'Choisir mon agent'], ...players], coachData.profile.player);
+  setOptions('duo-agent', [[0, 'Solo'], ...players.filter(([id]) => id !== coachData.profile.player)], coachData.profile.duo);
+  renderDuo(active);
+  get('buy-brief').textContent = buyBrief(active.money, match.side);
+
+  get('ally-ults').replaceChildren(...players.map(([, agent]) => {
+    const button = coachButton(agent, () => {
+      toggleCurrent('allyUlts', agent, button);
+      renderUlts(active);
+    }, 'button coach-chip');
+    return chip(button, state.allyUlts.includes(agent));
+  }));
+  setOptions('enemy-ult-select', [['', 'Agent adverse'], ...Object.keys(agents).sort()
+    .filter(agent => !state.enemyUlts.includes(agent)).map(agent => [agent, agent])]);
+  get('add-enemy-ult').disabled = !get('enemy-ult-select').value || state.enemyUlts.length >= 5;
+  get('enemy-ults').replaceChildren(...state.enemyUlts.map(agent =>
+    coachButton(`${agent} ×`, () => {
+      toggleCurrent('enemyUlts', agent);
+      renderCoachLive(match, plans);
+    }, 'button coach-chip')));
+  renderUlts(active);
+  const sites = Object.keys(maps[match.map]).filter(site => /^[ABC]$/.test(site)).map(site => [site, `Site ${site}`]);
+  for (const id of ['plant-site', 'retake-site']) {
+    setOptions(id, sites, get(id).value || active.site);
+  }
+  get('plant-site').disabled = match.side !== 'attack';
+  get('plant-mode').disabled = match.side !== 'attack';
+  get('show-postplant').disabled = match.side !== 'attack';
+  get('show-retake').disabled = match.side !== 'defense';
+  for (const id of ['retake-site', 'retake-allies', 'retake-enemies', 'retake-time',
+    'retake-utility', 'retake-save-arms', 'retake-halfway']) get(id).disabled = match.side !== 'defense';
+  get('retake-advice').textContent = match.side === 'defense' ? `${retakeView().title} · ${retakeView().action}` : 'Disponible quand ton équipe défend.';
+  const favored = isFavorite(active);
+  get('save-play').setAttribute('aria-pressed', favored);
+  get('save-play').textContent = favored ? 'Favori ajouté' : 'Favori';
+}
+
+function renderLiveOnly() {
+  renderCoachLive(getMatch(state.config, state.history), roundPlans(state));
+}
+
+get('round-advantage').addEventListener('change', event => {
+  state.advantage = event.target.checked;
+  save();
+});
+get('my-agent').addEventListener('change', event => {
+  const chosen = Number(event.target.value);
+  coachData.profile.player = chosen;
+  if (coachData.profile.duo === chosen) coachData.profile.duo = 0;
+  saveCoach();
+  renderLiveOnly();
+});
+get('duo-agent').addEventListener('change', event => {
+  coachData.profile.duo = Number(event.target.value);
+  saveCoach();
+  renderLiveOnly();
+});
+get('enemy-ult-select').addEventListener('change', event => {
+  get('add-enemy-ult').disabled = !event.target.value || state.enemyUlts.length >= 5;
+});
+get('add-enemy-ult').addEventListener('click', () => {
+  const input = get('enemy-ult-select');
+  if (input.value && state.enemyUlts.length < 5) toggleCurrent('enemyUlts', input.value);
+  input.value = '';
+  renderLiveOnly();
+});
+
+for (const [id, choice] of [['play-plan-a', 'A'], ['play-plan-b', 'B']]) {
+  get(id).addEventListener('click', () => {
+    if (state.planChoice === choice) return;
+    state.planChoice = choice;
+    resetSituations();
+    save();
+    render();
+  });
+}
+
+const situationViewed = new Set();
+const counts = Array.from({ length: 6 }, (_, index) => [index, index]);
+
+setOptions('plant-mode', Object.entries(plantChoices), 'open');
+setOptions('retake-allies', counts, 3);
+setOptions('retake-enemies', counts, 3);
+setOptions('retake-utility', [[0, 'Aucun'], [1, 'Un'], [2, 'Deux ou plus']], 1);
+
+function resetSituations() {
+  situationViewed.clear();
+  mapPhase = 'start';
+  for (const id of ['plant-site', 'retake-site']) get(id).value = '';
+  get('retake-time').value = '30';
+  get('retake-allies').value = '3';
+  get('retake-enemies').value = '3';
+  get('retake-utility').value = '1';
+  get('retake-halfway').checked = false;
+  get('retake-save-arms').checked = false;
+  get('copy-status').textContent = '';
+  get('copy-manual').hidden = true;
+}
+
+function postPlantView(base) {
+  return postPlant(state.config.map, get('plant-site').value || base.site, get('plant-mode').value, base);
+}
+
+function retakeView() {
+  const site = get('retake-site').value || 'A';
+  const time = get('retake-time').valueAsNumber;
+  return getRetake(state.config.map, site, {
+    allies: Number(get('retake-allies').value),
+    enemies: Number(get('retake-enemies').value),
+    time: Number.isFinite(time) ? Math.min(60, Math.max(0, time)) : 30,
+    utility: Number(get('retake-utility').value),
+    halfway: get('retake-halfway').checked,
+    saveArms: get('retake-save-arms').checked
+  });
+}
+
+for (const id of ['retake-site', 'retake-allies', 'retake-enemies', 'retake-time', 'retake-utility', 'retake-halfway', 'retake-save-arms']) {
+  get(id).addEventListener('input', () => {
+    const advice = retakeView();
+    get('retake-advice').textContent = `${advice.title} · ${advice.action}`;
+    if (mapPhase === 'retake') renderBoards(state.config.map, currentPlan);
+  });
+}
+for (const id of ['plant-site', 'plant-mode']) {
+  get(id).addEventListener('change', () => {
+    if (mapPhase === 'postplant') renderBoards(state.config.map, currentPlan);
+  });
+}
+
+for (const [id, phase] of [['show-postplant', 'postplant'], ['show-retake', 'retake']]) {
+  get(id).addEventListener('click', () => {
+    situationViewed.add(phase);
+    selectedGear = null;
+    mapPhase = phase;
+    renderBoards(state.config.map, currentPlan);
+    get('board').scrollIntoView({ block: 'center' });
+    announce(get('board-phase-note').textContent);
+  });
+}
+
+function renderCoachMap(board, map, spots, onSelect) {
+  const { image, points } = mapArt[map];
+  const base = el('img', '', 'minimap');
+  base.src = image;
+  base.alt = `Plan de ${map}`;
+  base.draggable = false;
+  const anchors = spots.map(spot => spot.point || points[spot.place]);
+  const positions = pinPositions(anchors);
+  const markers = spots.flatMap((spot, index) => {
+    const type = onSelect ? 'button' : 'span';
+    const mark = el(type, index + 1, 'gear-pin coach-map-marker');
+    const [x, y] = positions[index];
+    mark.title = `${spot.name} · ${spot.place}`;
+    if (onSelect) {
+      mark.type = 'button';
+      mark.setAttribute('aria-label', mark.title);
+      mark.addEventListener('click', () => onSelect(index));
+    }
+    place(mark, x, y);
+    const [startX, startY] = anchors[index];
+    if (x === startX && y === startY) return [mark];
+    const line = el('span', '', 'pin-leader gear-leader');
+    place(line, startX, startY);
+    line.style.width = `${Math.hypot(x - startX, y - startY)}%`;
+    line.style.transform = `rotate(${Math.atan2(y - startY, x - startX)}rad)`;
+    return [line, mark];
+  });
+  board.replaceChildren(base, ...markers);
+}
+
+get('copy-call').addEventListener('click', async () => {
+  const plan = currentPlan;
+  const format = get('copy-format').value;
+  const duo = duoBrief(plan, coachData.profile);
+  const status = get('copy-status');
+  const manual = get('copy-manual');
+  manual.hidden = true;
+  if (format === 'duo' && !duo) {
+    status.textContent = 'Choisis tes deux agents dans Briefing.';
+    return;
+  }
+  const short = compactCall(plan);
+  let text = short;
+  if (format === 'duo') text = [duo.me, duo.mate, duo.cue, duo.team].join('\n');
+  if (format === 'full') {
+    text = [`${state.config.map} · ${sideLabel[plan.side]} · ${plan.title}`, plan.call,
+      ...plan.tasks.map(task => `${playerName(task)} · Avant ${task.start.label} · Après ${task.position}. ${task.action}`),
+      plan.finish].join('\n');
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = 'Call copié.';
+  } catch {
+    manual.hidden = false;
+    manual.value = text;
+    manual.focus();
+    manual.select();
+    status.textContent = 'Copie le texte sélectionné.';
+  }
+});
+
+function playKey(play) {
+  return JSON.stringify([play.map, play.side, play.index, play.economy, play.picks]);
+}
+
+function activePlay(plan) {
+  return { map: state.config.map, side: plan.side, title: plan.title, index: plan.index,
+    economy: state.economy, call: plan.call, picks: [...state.config.agents] };
+}
+
+function isFavorite(plan) {
+  const key = playKey(activePlay(plan));
+  return coachData.plays.some(play => playKey(play) === key);
+}
+
+get('save-play').addEventListener('click', () => {
+  const play = activePlay(currentPlan);
+  const key = playKey(play);
+  const exists = coachData.plays.some(item => playKey(item) === key);
+  coachData.plays = exists ? coachData.plays.filter(item => playKey(item) !== key) : [...coachData.plays, play];
+  saveCoach();
+  renderLiveOnly();
+  announce(exists ? 'Plan retiré des favoris.' : 'Plan enregistré dans le playbook.');
+});
+
+const allMaps = Object.keys(maps).sort().map(map => [map, map]);
+setOptions('playbook-map', allMaps, state.config.map);
+setOptions('setup-agent', Object.keys(sentinelSetups).sort().map(agent => [agent, agent]), 'Cypher');
+const setupStyles = { aggressive: 'Agressif', delay: 'Temporisation', retake: 'Reprise' };
+setOptions('setup-style', Object.entries(setupStyles), 'delay');
+let setupDraft = { id: null, marker: null, placing: false };
+
+function playCard(play, favorite) {
+  const card = el('article', '', 'coach-card');
+  card.append(el('h3', play.title), el('p', `${play.map} · ${sideLabel[play.side]}`), el('p', play.call));
+  const actions = el('div', '', 'coach-inline');
+  actions.append(coachButton('Charger le plan', () => {
+    if (play.map === state.config.map && play.side === getMatch(state.config, state.history).side &&
+        !getMatch(state.config, state.history).finished &&
+        play.picks.every((agent, index) => agent === state.config.agents[index])) {
+      state = { ...state, fixedIndex: play.index, economy: play.economy, planChoice: 'A' };
+      resetSituations();
+      save();
+      location.hash = 'match';
+      render();
+    } else {
+      configure(true, { map: play.map, picks: play.picks, play });
+    }
+  }));
+  if (favorite) actions.append(coachButton('Retirer', () => {
+    coachData.plays = coachData.plays.filter(item => playKey(item) !== playKey(play));
+    saveCoach();
+    renderPlaybook();
+  }, 'button text-button'));
+  card.append(actions);
+  return card;
+}
+
+function renderPlaybook() {
+  const map = get('playbook-map').value;
+  const config = { map, side: 'attack', agents: recommendations[map].picks };
+  const templates = [[0, 'full'], [1, 'full'], [attackPresets.default.index, 'full'], [1, 'eco']];
+  get('playbook-templates').replaceChildren(...templates.map(([index, economy]) => {
+    const plan = strategyFor(config, [], 0, economy, index);
+    return playCard({ ...plan, map, picks: config.agents, economy }, false);
+  }));
+  const plays = coachData.plays.filter(play => play.map === map);
+  get('favorite-plays').replaceChildren(...(plays.length
+    ? plays.map(play => playCard(play, true))
+    : [el('p', 'Enregistre un plan avec Favori depuis ton tableau de match.', 'empty')]));
+  renderSetup();
+}
+
+function setupSelection() {
+  return { map: get('playbook-map').value, agent: get('setup-agent').value, site: get('setup-site').value,
+    style: get('setup-style').value };
+}
+
+function setupMarkers(selection) {
+  const { map, agent, site, style } = selection;
+  const route = maps[map][site];
+  const spot = buySpots[map].defense[site];
+  const originals = sentinelEquipment(map, 'defense', { site }, { agent, lane: site, number: 1 }, spot);
+  return originals.map((item, index) => {
+    if (style === 'retake') {
+      const place = index === 0 ? route.cover : route.anchor;
+      return { ...item, place, point: mapArt[map].points[place], phase: 'contact',
+        instruction: `Rejoins ${place} avec ton binôme puis place l’utilitaire si le secteur est contrôlé. ${item.instruction}` };
+    }
+    if (style === 'delay' && index === 0) {
+      return { ...item, place: route.anchor, point: mapArt[map].points[route.anchor],
+        instruction: `Prépare un dispositif à couvert près de ${route.anchor}. ${item.instruction}` };
+    }
+    return item;
+  });
+}
+
+const setupNotes = {
+  aggressive: 'Joue le premier contact avec un binôme et prépare ton repli.',
+  delay: 'Cède la première ligne si l’adversaire dépense beaucoup d’utilitaires. Garde le second déclenchement.',
+  retake: 'Attends tes renforts avant de reprendre une zone et de déclencher les utilitaires.'
+};
+
+function clearSetupDraft() {
+  setupDraft = { id: null, marker: null, placing: false };
+  get('setup-note').value = '';
+}
+
+function renderSetup() {
+  const map = get('playbook-map').value;
+  const sites = Object.keys(maps[map]).filter(site => /^[ABC]$/.test(site)).map(site => [site, `Site ${site}`]);
+  setOptions('setup-site', sites);
+  const selection = setupSelection();
+  const items = setupMarkers(selection);
+  const spots = setupDraft.marker ? [...items, {
+    name: 'Mon repère', place: 'Placement personnalisé', point: setupDraft.marker, instruction: 'Repère ajouté à ton setup.'
+  }] : items;
+  get('place-custom-marker').setAttribute('aria-pressed', setupDraft.placing);
+  get('setup-caption').textContent = setupDraft.placing ? 'Touche la carte pour poser ton repère.' : setupNotes[selection.style];
+  const notes = get('setup-items');
+  notes.replaceChildren(...spots.map(item => {
+    const row = el('article', '', 'coach-card');
+    const timing = item.phase === 'start' ? 'Avant l’ouverture' : item.phase === 'contact' ? 'Après l’ouverture' : '';
+    row.append(el('strong', `${item.name} · ${item.place}`), el('p', timing ? `${timing}. ${item.instruction}` : item.instruction));
+    return row;
+  }));
+  renderCoachMap(get('setup-map-board'), map, spots, index =>
+    notes.children[index]?.scrollIntoView({ block: 'nearest' }));
+  const saved = coachData.setups.filter(item => item.map === map);
+  get('favorite-setups').replaceChildren(...saved.map(item => {
+    const card = el('article', '', 'coach-card');
+    card.append(el('h3', `${item.agent} · ${item.site} · ${setupStyles[item.style]}`));
+    if (item.note) card.append(el('p', item.note));
+    card.append(coachButton('Ouvrir', () => {
+      get('setup-agent').value = item.agent;
+      get('setup-site').value = item.site;
+      get('setup-style').value = item.style;
+      get('setup-note').value = item.note;
+      setupDraft = { id: item.id, marker: item.marker, placing: false };
+      renderSetup();
+    }), coachButton('Retirer', () => {
+      coachData.setups = coachData.setups.filter(setup => setup.id !== item.id);
+      if (setupDraft.id === item.id) clearSetupDraft();
+      saveCoach();
+      renderSetup();
+    }, 'button text-button'));
+    return card;
+  }));
+}
+get('playbook-map').addEventListener('change', () => { clearSetupDraft(); renderPlaybook(); });
+get('open-match-setups').addEventListener('click', () => {
+  get('playbook-map').value = state.config.map;
+  clearSetupDraft();
+  location.hash = 'playbook';
+  requestAnimationFrame(() => get('sentinel-setups-heading').scrollIntoView({ block: 'start' }));
+});
+for (const id of ['setup-agent', 'setup-site', 'setup-style']) {
+  get(id).addEventListener('change', () => { clearSetupDraft(); renderSetup(); });
+}
+get('place-custom-marker').addEventListener('click', () => {
+  setupDraft.placing = !setupDraft.placing;
+  renderSetup();
+});
+get('setup-map-board').addEventListener('click', event => {
+  if (!setupDraft.placing || event.target.closest('button')) return;
+  const bounds = event.currentTarget.getBoundingClientRect();
+  const percentage = (value, size) => Math.min(99, Math.max(1, 100 * value / size));
+  setupDraft.marker = [percentage(event.clientX - bounds.left, bounds.width), percentage(event.clientY - bounds.top, bounds.height)];
+  setupDraft.placing = false;
+  renderSetup();
+});
+get('save-setup').addEventListener('click', () => {
+  const setup = { ...setupSelection(), id: setupDraft.id || roundId(), marker: setupDraft.marker,
+    note: get('setup-note').value.trim() };
+  coachData.setups = [...coachData.setups.filter(item => item.id !== setup.id), setup];
+  setupDraft.id = setup.id;
+  saveCoach();
+  renderSetup();
+  announce('Setup enregistré dans le playbook.');
+});
+
+setOptions('progress-map', [['', 'Toutes'], ...allMaps]);
+setOptions('progress-side', [['', 'Les deux'], ...Object.entries(sideLabel)]);
+setOptions('progress-agent', [['', 'Tous'], ...Object.keys(agents).sort().map(agent => [agent, agent])]);
+
+function trackedRounds() {
+  const current = { id: state.matchId, config: state.config, history: state.history };
+  return [...coachData.archive.filter(match => match.id !== current.id), current]
+    .flatMap(match => matchRounds(match));
+}
+
+function statRow(label, rows) {
+  const row = el('div', '', 'coach-stat-row');
+  const { won, total } = tallyRounds(rows);
+  const title = el('div', '', 'coach-stat-heading');
+  title.append(el('strong', label), el('span', `${won}/${total} · ${Math.round(100 * won / total)} %`));
+  const bar = el('progress', '', 'coach-stat-bar');
+  bar.max = total;
+  bar.value = won;
+  bar.setAttribute('aria-label', `${label} · manches gagnées`);
+  row.append(title, bar);
+  return row;
+}
+
+function statGroup(title, rounds, grouping) {
+  const group = el('article', '', 'coach-card');
+  group.append(el('h3', title));
+  const rows = new Map();
+  for (const round of rounds) {
+    const key = grouping(round);
+    if (!rows.has(key)) rows.set(key, []);
+    rows.get(key).push(round);
+  }
+  for (const [label, items] of [...rows.entries()].sort((a, b) => b[1].length - a[1].length)) {
+    group.append(statRow(label, items));
+  }
+  if (!rows.size) group.append(el('p', 'Aucune manche pour ces filtres.', 'empty'));
+  return group;
+}
+
+function filterRounds(rounds) {
+  const map = get('progress-map').value;
+  const side = get('progress-side').value;
+  const agent = get('progress-agent').value;
+  return rounds.filter(round => (!map || map === round.map) && (!side || side === round.side) && (!agent || agent === round.agent));
+}
+
+function summarizeCauses(rounds) {
+  const counts = new Map();
+  for (const round of rounds) {
+    if (round.result === 'loss' && Object.hasOwn(defeatCauses, round.cause)) {
+      counts.set(round.cause, (counts.get(round.cause) || 0) + 1);
+    }
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+}
+
+function renderProgress() {
+  const all = trackedRounds();
+  const rounds = filterRounds(all);
+  const { won, total } = tallyRounds(rounds);
+  const causes = summarizeCauses(rounds);
+  get('progress-summary').textContent = total
+    ? `${won} victoire${won === 1 ? '' : 's'} sur ${total} manche${total === 1 ? '' : 's'} enregistrée${total === 1 ? '' : 's'} · ${Math.round(100 * won / total)} %`
+    : 'Enregistre des résultats dans Tableau de match pour alimenter ton bilan.';
+  get('progress-groups').replaceChildren(
+    statGroup('Par carte', rounds, round => round.map),
+    statGroup('Par côté', rounds, round => sideLabel[round.side]),
+    statGroup('Par agent', rounds, round => round.agent || 'Agent non renseigné')
+  );
+  const losses = rounds.filter(round => round.result === 'loss').length;
+  get('progress-causes').replaceChildren(...(causes.length ? causes.map(([key, count]) => {
+    const row = el('div', '', 'coach-cause-row');
+    row.append(el('strong', defeatCauses[key]), el('span', `${count}/${losses} défaite${losses === 1 ? '' : 's'}`));
+    return row;
+  }) : [el('p', 'Après une défaite, choisis une cause pour repérer les erreurs récurrentes.', 'empty')]));
+
+  const previous = get('routine-topic').value;
+  const autoTopic = (causes[0] || summarizeCauses(all)[0] || ['isolated'])[0];
+  setOptions('routine-topic', Object.entries(drills).map(([key, routine]) => [key, routine[0]]),
+    routineChosen ? previous : autoTopic);
+  renderRoutine();
+  renderReviews(all);
+}
+
+for (const id of ['progress-map', 'progress-side', 'progress-agent']) {
+  get(id).addEventListener('change', renderProgress);
+}
+
+const routineDuration = 10 * 60 * 1000;
+let remaining = routineDuration;
+let routineEnd = 0;
+let routineInterval = null;
+let routineChosen = false;
+let routineStepState = [false, false, false];
+
+function updateRoutineClock() {
+  if (routineEnd) remaining = Math.max(0, routineEnd - Date.now());
+  if (remaining === 0 && routineEnd) {
+    clearInterval(routineInterval);
+    routineInterval = null;
+    routineEnd = 0;
+    announce('Routine de dix minutes terminée.');
+  }
+  const seconds = Math.ceil(remaining / 1000);
+  get('routine-clock').value = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+  get('routine-start').textContent = routineEnd ? 'Pause' : remaining === 0 ? 'Recommencer' : remaining < routineDuration ? 'Reprendre' : 'Démarrer';
+}
+
+function renderRoutine() {
+  const key = get('routine-topic').value || 'isolated';
+  const [, ...steps] = drills[key];
+  get('routine-steps').replaceChildren(...steps.map((step, index) => {
+    const item = el('li', '');
+    const label = el('label', '', 'coach-check');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.checked = routineStepState[index];
+    check.addEventListener('change', () => { routineStepState[index] = check.checked; });
+    label.append(check, el('strong', `${[2, 5, 3][index]} min`), el('span', step));
+    item.append(label);
+    return item;
+  }));
+  updateRoutineClock();
+}
+
+function resetRoutine() {
+  clearInterval(routineInterval);
+  routineEnd = 0;
+  routineInterval = null;
+  remaining = routineDuration;
+  routineStepState = [false, false, false];
+  renderRoutine();
+}
+
+get('routine-topic').addEventListener('change', () => {
+  routineChosen = true;
+  resetRoutine();
+});
+get('routine-start').addEventListener('click', () => {
+  if (routineEnd) {
+    remaining = Math.max(0, routineEnd - Date.now());
+    routineEnd = 0;
+    clearInterval(routineInterval);
+    routineInterval = null;
+  } else {
+    if (!remaining) resetRoutine();
+    routineChosen = true;
+    routineEnd = Date.now() + remaining;
+    routineInterval = setInterval(updateRoutineClock, 500);
+  }
+  updateRoutineClock();
+});
+get('routine-reset').addEventListener('click', resetRoutine);
+
+const reviewSlots = [
+  { id: 'hardWin', title: 'Une gagnée difficilement', accept: round => round.result === 'win', preferred: () => false },
+  { id: 'lostAdvantage', title: 'Une perdue avec l’avantage', accept: round => round.result === 'loss',
+    preferred: round => round.advantage || round.cause === 'advantage' },
+  { id: 'ranOut', title: 'Une perdue par manque de temps', accept: round => round.result === 'loss',
+    preferred: round => round.cause === 'time' }
+];
+
+function renderReviews(rounds) {
+  const ordered = [...rounds].reverse();
+  get('round-reviews').replaceChildren(...reviewSlots.map(slot => {
+    const card = el('article', '', 'coach-card');
+    const roundLabel = el('label', 'Manche', 'coach-input-label');
+    const select = document.createElement('select');
+    let notes = coachData.reviews[slot.id] || { round: '', info: '', next: '' };
+    const accepted = ordered.filter(slot.accept);
+    select.append(new Option('Choisir une manche', ''), ...accepted.map(round =>
+      new Option(`${round.map} · M${round.roundNumber} · ${round.title}`, round.ref)));
+    const suggested = accepted.find(slot.preferred);
+    if (!coachData.reviews[slot.id] && suggested) notes = { ...notes, round: suggested.ref };
+    select.value = notes.round;
+    roundLabel.append(select);
+
+    const change = patch => {
+      notes = { ...notes, ...patch };
+      coachData.reviews = { ...coachData.reviews, [slot.id]: notes };
+      saveCoach();
+    };
+    const fields = [['info', 'Quelle info avais-tu ?'], ['next', 'Quel call essaieras-tu ?']].map(([key, label]) => {
+      const field = el('label', label, 'coach-input-label');
+      const text = el('textarea', '', 'coach-text');
+      text.rows = 2;
+      text.maxLength = 500;
+      text.value = notes[key];
+      text.addEventListener('input', () => change({ [key]: text.value }));
+      field.append(text);
+      return { field, text };
+    });
+    select.addEventListener('change', () => {
+      if (select.value !== notes.round) {
+        change({ round: select.value, info: '', next: '' });
+        for (const item of fields) item.text.value = '';
+      }
+    });
+    card.append(el('h3', slot.title), roundLabel, ...fields.map(item => item.field));
+    return card;
+  }));
+}
+
+function renderCoachPage(page) {
+  if (page === 'playbook') renderPlaybook();
+  if (page === 'progression') renderProgress();
+}
+
+initRoundcall();
 
 </script>
 </body>
