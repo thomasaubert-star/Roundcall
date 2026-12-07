@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111217">
-  <meta name="roundcall-release" content="5">
+  <meta name="roundcall-release" content="6">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
@@ -318,14 +318,6 @@ legend { margin-bottom: 6px; padding: 0; }
 .player-positions { display: grid; gap: 1px; color: #98e3d4; font-size: 11px; font-weight: 650; padding: 0 8px 5px; }
 .player-positions span + span { color: #bac9df; }
 .choice-bar { margin-bottom: 9px; }
-.composition-opening { margin-bottom: 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--inner); padding: 9px; }
-.composition-opening h3 { margin-bottom: 7px; font-size: 14px; }
-#opening-call { color: #c6f4ea; font-size: 13px; font-weight: 750; margin-bottom: 3px; }
-#opening-detail { color: var(--muted); font-size: 12px; }
-#opening-starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 5px; list-style: none; padding: 0; margin: 8px 0 0; }
-#opening-starts li { padding: 4px 6px; border-left: 2px solid #5b7788; background: #182232; }
-#opening-starts strong, #opening-starts span { display: block; font-size: 11px; }
-#opening-starts span { color: var(--muted); }
 @media (max-width: 420px) {
   .phase-bar .button, .choice-item { font-size: 10.5px; padding-inline: 6px; }
   .gear-pin { min-width: 29px; }
@@ -403,6 +395,10 @@ legend { margin-bottom: 6px; padding: 0; }
   .coach-section { padding: 9px; }
   .coach-section > .coach-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+.attack-suggestion { display: flex; flex-wrap: wrap; gap: 3px 7px; padding: 8px 11px 2px; font-size: 11px; color: var(--muted); }
+.attack-suggestion strong { color: var(--teal); }
 
 </style>
 </head>
@@ -486,6 +482,7 @@ legend { margin-bottom: 6px; padding: 0; }
           </div>
 
           <div id="coach-live" class="coach-live">
+            <p class="attack-suggestion" id="attack-suggestion" hidden></p>
             <div class="coach-plan-selector" aria-label="Plans de la manche">
               <button type="button" class="button secondary" id="play-plan-a" aria-pressed="true"><span>A</span><strong id="plan-a-label"></strong></button>
               <button type="button" class="button secondary" id="play-plan-b" aria-pressed="false"><span>B</span><strong id="plan-b-label"></strong></button>
@@ -611,13 +608,6 @@ legend { margin-bottom: 6px; padding: 0; }
             <div class="composition-explanation"><h3>Les cinq agents</h3><p id="composition-why"></p></div>
             <ul id="composition-agents"></ul>
             <p class="composition-swap" id="composition-swap"></p>
-            <div class="composition-opening">
-              <h3>Plan d’ouverture en attaque</h3>
-              <div class="choice-bar" id="composition-presets" role="group" aria-label="Choisir le plan d’ouverture"></div>
-              <p id="opening-call"></p>
-              <p id="opening-detail"></p>
-              <ul id="opening-starts"></ul>
-            </div>
             <div class="composition-actions">
               <p id="composition-source"></p>
               <button class="button primary" id="use-composition"><i data-icon="plus"></i>Jouer cette compo</button>
@@ -2234,6 +2224,7 @@ const observations = {
   stack_a: { label: 'Stack A', side: 'attack', index: 3, call: 'Montre A avec deux joueurs et attends leur info avant de lancer le groupe qui garde le spike.' },
   stack_b: { label: 'Stack B', side: 'attack', index: 0, call: 'Garde le spike côté A et attends le scan avant l’exécution.' },
   stack_c: { label: 'Stack C', side: 'attack', index: 0, call: 'Mets la pression sur A et garde un joueur pour vérifier la rotation depuis C.' },
+  early_rotate: { label: 'Rotation rapide', side: 'attack', index: 5, call: 'Quatre mettent la pression avec le spike. Le joueur décalé attend leur premier contact et annonce la rotation avant d’avancer.' },
   retake: { label: 'Reprise groupée', side: 'attack', index: 1, call: 'Après la pose, regroupez-vous par deux et gardez un utilitaire pour couper la première vague de reprise.' },
   fast_a: { label: 'Rush A', side: 'defense', index: 3, call: 'Deux angles se couvrent côté A. Le premier contact déclenche le deuxième joueur.' },
   fast_b: { label: 'Rush B', side: 'defense', index: 1, call: 'Garde une réponse sur B et attends que le spike soit vu avant de vider l’autre site.' },
@@ -2330,14 +2321,34 @@ function roundPlans(state) {
   const { config, history, offset, economy, fixedIndex } = state;
   const match = getMatch(config, history);
   const first = strategyFor(config, history, offset, economy, fixedIndex);
-  const candidates = Array.from({ length: strategyCounts[match.side] }, (_, index) =>
-    strategyFor(config, history, 0, economy, index)).filter(plan => plan.index !== first.index);
+  const candidates = strategyOrder(match, history, economy).filter(index => index !== first.index)
+    .map(index => strategyFor(config, history, 0, economy, index));
   const otherSite = candidates.find(plan => plan.site !== first.site && plan.type !== 'Lurk') ||
     candidates.find(plan => plan.type !== first.type) || candidates[0];
   const cue = match.side === 'attack'
     ? `Bascule vers le plan B si ${first.site} est confirmé trop chargé ou si vous manquez de couverture. Garde le spike avec un binôme et vérifie le nouveau passage.`
     : `Garde le plan A jusqu’à l’info confirmée. Si les adversaires prennent l’espace vers ${otherSite.site}, annonce « plan B » et ne libère l’autre site qu’au spike ou au contact confirmé.`;
   return { first, second: otherSite, cue, active: state.planChoice === 'B' ? otherSite : first };
+}
+
+function attackSuggestion(plan, match, history, fromPlaybook) {
+  if (fromPlaybook) return 'Ouverture chargée depuis ton playbook.';
+  if (plan.money === 'eco' || plan.money === 'force') {
+    return 'Ton achat favorise un plan groupé à courte distance, avec un binôme pour reprendre le duel.';
+  }
+  const read = getRead(match.side, match.map, history);
+  if (!plan.pistol && read?.count >= 2 && read.index === plan.index) {
+    return `${read.label} signalé sur ${read.count} manches. ${read.call}`;
+  }
+  const reasons = {
+    'Exécution': 'Le groupe peut annoncer un signal commun pour l’info, la smoke et l’entrée.',
+    'Jeu lent': 'Attendez que la défense dépense son premier utilitaire avant de lancer l’entrée.',
+    Split: 'Deux accès peuvent créer deux contacts au même moment. Confirmez chacun votre position avant de sortir.',
+    Fake: 'Proposition de leurre pour tester la réaction de la défense. Le groupe qui garde le spike attend une rotation confirmée.',
+    Lurk: 'Proposition pour surveiller les rotations. Le joueur décalé attend le contact du groupe avant de s’avancer.',
+    Default: 'Proposition pour lire la défense. Répartissez-vous et regroupez le spike seulement après le premier renseignement.'
+  };
+  return reasons[plan.type];
 }
 
 function compactCall(plan) {
@@ -3014,36 +3025,40 @@ const attackPresets = {
 
 const strategyCounts = { defense: 5, attack: 6 };
 
-function strategyOrder(match, history) {
+function strategyOrder(match, history, economy = 'auto') {
   const recent = history.slice(-2);
   const pistol = match.number === 1 || match.number === 13;
-  let order = match.side === 'defense' ? [0, 2, 3, 1, 4] : [0, 1, 4, 2, 3, 5];
+  let order = match.side === 'defense' ? [0, 2, 3, 1, 4] : [0, 4, 3, 1, 5, 2];
   if (!pistol && !match.overtime && recent.length === 2 && recent.every(round => round.result === 'loss' && round.side === match.side)) {
-    order = match.side === 'defense' ? [4, 1, 3, 0, 2] : [1, 4, 0, 5, 2, 3];
+    order = match.side === 'defense' ? [4, 1, 3, 0, 2] : [4, 3, 1, 5, 0, 2];
   } else if (!pistol && !match.overtime && recent.at(-1)?.result === 'loss' && recent.at(-1).side === match.side) {
     order = match.side === 'defense' ? [2, 1, 4, 3, 0] : [1, 2, 4, 5, 3, 0];
   } else if (!pistol) {
-    const shift = (match.number - 1) % order.length;
+    const halfStart = match.overtime || match.number <= 12 ? 1 : 13;
+    const shift = (match.number - halfStart) % order.length;
     order = order.slice(shift).concat(order.slice(0, shift));
+  }
+  const last = recent.at(-1);
+  if (!pistol && last?.result === 'loss' && last.side === match.side && last.map === match.map &&
+      order[0] === last.strategyIndex) {
+    order = [...order.slice(1), order[0]];
   }
   const read = getRead(match.side, match.map, history);
   if (!pistol && read?.count >= 2 && !(read.key.endsWith('_c') && !maps[match.map].C)) {
     const target = read.key === 'fast_b' && maps[match.map].C ? 0 : read.index;
     order = [target, ...order.filter(index => index !== target)];
   }
+  if (match.side === 'attack' && (economy === 'eco' || economy === 'force')) {
+    const group = order.filter(index => index === 0 || index === 1);
+    order = [...group, ...order.filter(index => !group.includes(index))];
+  }
   return order;
-}
-
-function attackPresetOffset(config, history, preset) {
-  const match = getMatch(config, history);
-  if (match.side === 'defense' || !attackPresets[preset]) return 0;
-  return strategyOrder(match, history).indexOf(attackPresets[preset].index);
 }
 
 function strategyFor(config, history, offset, economy = 'auto', fixedIndex = null) {
   const match = getMatch(config, history);
   const map = maps[config.map];
-  const order = strategyOrder(match, history);
+  const order = strategyOrder(match, history, economy);
   const pistol = match.number === 1 || match.number === 13;
   const money = economy === 'auto' ? (pistol ? 'pistol' : 'regular') : economy;
   const team = assignSlots(config.agents);
@@ -3500,7 +3515,7 @@ function record(result) {
   const strategy = roundPlans(state).active;
   const round = {
     id: roundId(), result, title: strategy.title, side: match.side, map: config.map,
-    offset, economy, fixedIndex, planChoice, observed, allyUlts, enemyUlts, advantage,
+    offset, economy, fixedIndex, planChoice, strategyIndex: strategy.index, observed, allyUlts, enemyUlts, advantage,
     agent: config.agents[coachData.profile.player - 1] || '', cause: null
   };
   state = { ...state, history: [...history, round], offset: 0, fixedIndex: null, planChoice: 'A',
@@ -3528,7 +3543,7 @@ get('undo').addEventListener('click', () => {
 get('alternate').addEventListener('click', () => {
   const { side } = getMatch(state.config, state.history);
   const index = roundPlans(state).active.index;
-  const order = strategyOrder(getMatch(state.config, state.history), state.history);
+  const order = strategyOrder(getMatch(state.config, state.history), state.history, state.economy);
   state = { ...state, offset: (order.indexOf(index) + 1) % strategyCounts[side], fixedIndex: null, planChoice: 'A' };
   mapPhase = 'start';
   save();
@@ -3550,8 +3565,6 @@ economySelect.addEventListener('change', () => {
 const dialog = get('settings-dialog');
 let creating = false;
 let selectedCompositionStyle = 'balanced';
-let selectedPreset = 'direct';
-let pendingPreset = null;
 let pendingPlay = null;
 const practiceMaps = Object.keys(maps).filter(map => !rankedMaps.includes(map)).sort();
 const compositionSelect = get('composition-map');
@@ -3582,26 +3595,12 @@ function renderChoices(container, choices, current, onChoose) {
 function renderComposition() {
   const map = compositionSelect.value;
   const plan = recommendationFor(map, selectedCompositionStyle);
-  const config = { map, side: 'attack', agents: plan.picks };
-  const opening = strategyFor(config, [], attackPresetOffset(config, [], selectedPreset));
-  for (const [id, choices, current, onChoose] of [
-    ['composition-styles', compositionStyles, selectedCompositionStyle, key => { selectedCompositionStyle = key; }],
-    ['composition-presets', Object.fromEntries(Object.entries(attackPresets).map(([key, preset]) => [key, preset.label])),
-      selectedPreset, key => { selectedPreset = key; }]
-  ]) {
-    renderChoices(get(id), choices, current, key => {
-      onChoose(key);
-      renderComposition();
-      get(id).querySelector('[aria-pressed="true"]').focus();
-    });
-  }
-  get('opening-call').textContent = opening.call;
-  get('opening-detail').textContent = opening.description;
-  get('opening-starts').replaceChildren(...opening.tasks.map(task => {
-    const item = el('li', '');
-    item.append(el('strong', task.agent), el('span', `${task.label} · ${task.start.label}`));
-    return item;
-  }));
+  const styles = get('composition-styles');
+  renderChoices(styles, compositionStyles, selectedCompositionStyle, key => {
+    selectedCompositionStyle = key;
+    renderComposition();
+    styles.querySelector('[aria-pressed="true"]').focus();
+  });
   setBackdrop(get('composition-hero'), map);
   get('composition-context').textContent = rankedMaps.includes(map)
     ? `CLASSÉE · PATCH ${rankedPatch}`
@@ -3635,7 +3634,7 @@ function renderComposition() {
 compositionSelect.addEventListener('change', renderComposition);
 get('use-composition').addEventListener('click', () => {
   const map = compositionSelect.value;
-  configure(true, { map, picks: recommendationFor(map, selectedCompositionStyle).picks, preset: selectedPreset });
+  configure(true, { map, picks: recommendationFor(map, selectedCompositionStyle).picks });
 });
 const agentOptions = Object.keys(agents).sort((a, b) => a.localeCompare(b));
 const agentFields = Array.from({ length: 5 }, (_, index) => {
@@ -3650,7 +3649,7 @@ const agentFields = Array.from({ length: 5 }, (_, index) => {
 function updateOpeningSummary() {
   const summary = get('opening-summary');
   const side = get('side-select').value;
-  const title = pendingPlay?.side === side ? pendingPlay.title : pendingPreset && side === 'attack' ? attackPresets[pendingPreset].label : '';
+  const title = pendingPlay?.side === side ? pendingPlay.title : '';
   summary.hidden = !title;
   summary.textContent = title ? `Plan de départ · ${title}` : '';
 }
@@ -3666,10 +3665,9 @@ function configure(newMatch, recommendation) {
   get('replace-notice').textContent = newMatch
     ? 'Le match en cours sera conservé dans Progression.'
     : 'Les manches déjà jouées garderont leurs calls dans l’historique.';
-  pendingPreset = recommendation?.preset || null;
   pendingPlay = recommendation?.play || null;
   get('map-select').value = recommendation?.map || state.config.map;
-  get('side-select').value = pendingPlay?.side || (pendingPreset ? 'attack' : state.config.side);
+  get('side-select').value = pendingPlay?.side || state.config.side;
   updateOpeningSummary();
   const picks = recommendation?.picks || state.config.agents;
   agentFields.forEach((select, index) => { select.value = picks[index]; });
@@ -3705,7 +3703,7 @@ get('match-form').addEventListener('submit', event => {
     config,
     history,
     matchId: creating ? roundId() : state.matchId,
-    offset: attackPresetOffset(config, history, pendingPreset),
+    offset: 0,
     fixedIndex: opening?.index ?? null,
     planChoice: 'A',
     economy: opening?.economy || (creating ? 'auto' : state.economy),
@@ -3854,6 +3852,11 @@ function renderCoachLive(match, plans) {
   get('coach-live').hidden = match.finished;
   if (match.finished) return;
   const { active, first, second, cue } = plans;
+  const suggestion = get('attack-suggestion');
+  suggestion.hidden = match.side !== 'attack';
+  if (!suggestion.hidden) {
+    suggestion.replaceChildren(el('strong', 'Stratégie proposée'), el('span', attackSuggestion(first, match, state.history, Number.isInteger(state.fixedIndex))));
+  }
   get('plan-a-label').textContent = first.title;
   get('plan-b-label').textContent = second.title;
   get('plan-switch-cue').textContent = cue;
@@ -4134,7 +4137,8 @@ function playCard(play, favorite) {
 function renderPlaybook() {
   const map = get('playbook-map').value;
   const config = { map, side: 'attack', agents: recommendations[map].picks };
-  const templates = [[0, 'full'], [1, 'full'], [attackPresets.default.index, 'full'], [1, 'eco']];
+  const templates = [[0, 'full'], [1, 'full'], [attackPresets.default.index, 'full'],
+    [attackPresets.fake.index, 'full'], [attackPresets.lurk.index, 'full'], [1, 'eco']];
   get('playbook-templates').replaceChildren(...templates.map(([index, economy]) => {
     const plan = strategyFor(config, [], 0, economy, index);
     return playCard({ ...plan, map, picks: config.agents, economy }, false);
