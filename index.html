@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111217">
-  <meta name="roundcall-release" content="3">
+  <meta name="roundcall-release" content="4">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
@@ -294,6 +294,42 @@ legend { margin-bottom: 6px; padding: 0; }
   .hero h1 { font-size: 29px; }
   .hero-meta { gap: 4px; }
 }
+.phase-bar, .choice-bar { display: flex; flex-wrap: wrap; gap: 5px; }
+.phase-bar { padding: 6px 8px; border-bottom: 1px solid var(--border); background: #101926; }
+.phase-bar .button, .choice-item { min-height: 31px; border-color: #3a4b63; color: var(--muted); padding-inline: 8px; }
+.phase-bar .button[aria-pressed="true"], .choice-item[aria-pressed="true"] { border-color: #78e8d16f; background: #204840; color: #b6f9ea; }
+.phase-note { padding: 7px 9px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); }
+.barrier-start, .gear-anchor { position: absolute; transform: translate(-50%, -50%); z-index: 1; width: 9px; height: 9px; border: 2px solid #b1f8e9; border-radius: 50%; background: #1d645a; box-shadow: 0 0 0 4px #78e8d13d; }
+.gear-anchor { border-radius: 3px; border-color: #ffd88e; background: #856122; box-shadow: none; }
+.smoke-anchor { border-radius: 50%; border-color: #9acffa; background: #285d84; }
+.gear-pin { position: absolute; transform: translate(-50%, -50%); z-index: 5; min-width: 25px; aspect-ratio: 1; padding: 0 3px; border: 1px solid #ffe2ae; border-radius: 6px 10px 6px 10px; background: #674718; box-shadow: 0 0 0 2px #121824; color: #ffe5b6; font-size: 10px; font-weight: 850; }
+.gear-pin.smoke-pin { border-color: #a7dafa; border-radius: 50%; background: #234b69; color: #c1e9ff; }
+.gear-pin:not(.smoke-pin) { transform: translate(-50%, -50%) rotate(45deg); border-radius: 5px; }
+.gear-pin:not(.smoke-pin) .gear-number { display: block; transform: rotate(-45deg); }
+.gear-pin.selected, .gear-pin:hover { box-shadow: 0 0 0 2px #fff, 0 0 12px #fff5; }
+.gear-leader { border-color: #ffe2ae; z-index: 1; }
+.map-pin.dimmed { opacity: .58; }
+.map-pin.dimmed.selected { opacity: 1; }
+.equipment-list { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 9px; border-top: 1px solid var(--border); }
+.equipment-chip { min-height: 29px; border-color: #a97a33; color: #ffe5b6; }
+.equipment-chip.smoke-pin { border-color: #507ba3; color: #c1e9ff; }
+.equipment-chip.selected { background: #382f22; }
+.equipment-chip.smoke-pin.selected { background: #243d57; }
+.player-positions { display: grid; gap: 1px; color: #98e3d4; font-size: 11px; font-weight: 650; padding: 0 8px 5px; }
+.player-positions span + span { color: #bac9df; }
+.choice-bar { margin-bottom: 9px; }
+.composition-opening { margin-bottom: 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--inner); padding: 9px; }
+.composition-opening h3 { margin-bottom: 7px; font-size: 14px; }
+#opening-call { color: #c6f4ea; font-size: 13px; font-weight: 750; margin-bottom: 3px; }
+#opening-detail { color: var(--muted); font-size: 12px; }
+#opening-starts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 5px; list-style: none; padding: 0; margin: 8px 0 0; }
+#opening-starts li { padding: 4px 6px; border-left: 2px solid #5b7788; background: #182232; }
+#opening-starts strong, #opening-starts span { display: block; font-size: 11px; }
+#opening-starts span { color: var(--muted); }
+@media (max-width: 420px) {
+  .phase-bar .button, .choice-item { font-size: 10.5px; padding-inline: 6px; }
+  .gear-pin { min-width: 29px; }
+}
 
 </style>
 </head>
@@ -375,8 +411,14 @@ legend { margin-bottom: 6px; padding: 0; }
                 <div class="heading-group"><span class="heading-icon map-icon" data-icon="crosshair"></span><div><h3>Carte tactique</h3><span id="board-map-name"></span></div></div>
                 <button class="button icon-button" id="expand-map" aria-label="Agrandir la carte" title="Agrandir la carte"><i data-icon="maximize"></i></button>
               </div>
+              <div class="phase-bar" role="group" aria-label="Vue de la carte">
+                <button type="button" class="button" data-map-phase="start" aria-pressed="true">Avant l’ouverture</button>
+                <button type="button" class="button" data-map-phase="contact" aria-pressed="false">Après l’ouverture</button>
+                <button type="button" class="button" data-map-phase="gear" aria-pressed="false">Utilitaires</button>
+              </div>
               <div id="board" class="map-stage" aria-label="Positions proposées sur la carte"></div>
-              <div class="board-legend"><span><i></i> Positions du plan</span><span><b></b> Site prioritaire</span></div>
+              <p class="phase-note" id="board-phase-note"></p>
+              <div class="equipment-list" id="board-equipment-list" hidden></div>
               <div class="map-brief" id="map-brief" aria-live="polite"></div>
             </div>
             <div class="missions">
@@ -404,9 +446,17 @@ legend { margin-bottom: 6px; padding: 0; }
             <p id="composition-focus"></p>
           </div>
           <div class="composition-body" aria-live="polite">
+            <div class="choice-bar" id="composition-styles" role="group" aria-label="Style de composition"></div>
             <div class="composition-explanation"><h3>Les cinq agents</h3><p id="composition-why"></p></div>
             <ul id="composition-agents"></ul>
             <p class="composition-swap" id="composition-swap"></p>
+            <div class="composition-opening">
+              <h3>Plan d’ouverture en attaque</h3>
+              <div class="choice-bar" id="composition-presets" role="group" aria-label="Choisir le plan d’ouverture"></div>
+              <p id="opening-call"></p>
+              <p id="opening-detail"></p>
+              <ul id="opening-starts"></ul>
+            </div>
             <div class="composition-actions">
               <p id="composition-source"></p>
               <button class="button primary" id="use-composition"><i data-icon="plus"></i>Jouer cette compo</button>
@@ -427,7 +477,7 @@ legend { margin-bottom: 6px; padding: 0; }
           <article class="panel tip-card"><span class="heading-icon orange" data-icon="shuffle"></span><h2>Garde un plan de secours</h2><p>Si les adversaires anticipent ton call ou si ton équipe manque d’utilitaires, utilise « Autre stratégie ». Garde le même call quand il fonctionne et que l’adversaire ne s’est pas adapté.</p></article>
           <article class="panel tip-card"><span class="heading-icon orange" data-icon="bulb"></span><h2>Vérifie les crédits</h2><p>Décide de l’achat avec ton équipe avant de valider le plan. Communique en une phrase, par exemple « B rapide, smoke Market, on entre sur la flash ».</p></article>
         </div>
-        <p class="composition-note">Cartes et portraits Riot Games via <a href="https://valorant-api.com/" target="_blank" rel="noopener noreferrer">Valorant-API</a>.</p>
+        <p class="composition-note">Cartes et portraits Riot Games via <a href="https://valorant-api.com/" target="_blank" rel="noopener noreferrer">Valorant-API</a>. Zones d’achat repérées à partir des plans <a href="https://tracker.gg/valorant/maps/haven" target="_blank" rel="noopener noreferrer">Valorant Tracker</a>.</p>
       </section>
     </main>
   </div>
@@ -442,6 +492,7 @@ legend { margin-bottom: 6px; padding: 0; }
       <button type="button" class="button text-button" id="fill-composition"><i data-icon="users"></i>Remplir avec la compo recommandée</button>
       <p class="form-error" id="form-error" role="alert"></p>
       <p id="replace-notice" class="replace-notice" hidden></p>
+      <p class="phase-note" id="opening-summary" hidden></p>
       <div class="dialog-actions"><button type="button" class="button secondary" id="cancel-dialog">Annuler</button><button type="submit" class="button primary" id="save-match">Enregistrer</button></div>
     </form>
   </dialog>
@@ -455,9 +506,15 @@ legend { margin-bottom: 6px; padding: 0; }
         <button class="button icon-button" id="close-map" aria-label="Fermer la carte"><i data-icon="close"></i></button>
       </div>
     </div>
+    <div class="phase-bar" role="group" aria-label="Vue de la carte agrandie">
+      <button type="button" class="button" data-map-phase="start" aria-pressed="true">Avant l’ouverture</button>
+      <button type="button" class="button" data-map-phase="contact" aria-pressed="false">Après l’ouverture</button>
+      <button type="button" class="button" data-map-phase="gear" aria-pressed="false">Utilitaires</button>
+    </div>
     <div class="map-viewport" id="map-viewport">
       <div id="expanded-board" class="map-stage" aria-label="Positions proposées sur la carte agrandie"></div>
     </div>
+    <p class="phase-note" id="expanded-phase-note"></p>
     <div class="map-brief" id="expanded-brief" aria-live="polite"></div>
   </dialog>
   <div id="announcement" class="sr-only" aria-live="polite"></div>
@@ -1778,6 +1835,177 @@ const agentArt = {
   "Jett": "data:image/webp;base64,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"
 };
 
+// Approximations du bord allié des zones d’achat, sur le repère du minimap Riot.
+// Les coordonnées Tracker sont utilisées uniquement comme repères géométriques.
+const buySpots = {
+  Abyss: {
+    attack: { A: ['A Lobby', 76, 25], M: ['Entrée Mid côté attaque', 77, 41], B: ['B Lobby', 76, 76], BS: ['Entrée Mid vers Catwalk', 77, 41] },
+    defense: { A: ['A Site, sortie vers A Main', 49, 22], M: ['Mid Top', 35, 54], B: ['B Site, passage vers B Main', 46.4, 81.9] }
+  },
+  Ascent: {
+    attack: { A: ['A Lobby, devant A Main', 58, 25], M: ['Mid Top', 68, 34], B: ['B Lobby, devant B Main', 52, 72], BS: ['Mid Top, route vers Market', 68, 34] },
+    defense: { A: ['A Site, entrée A Main', 43, 16], M: ['Mid Pizza, côté défense', 33.9, 49.4], B: ['B Site, entrée B Main', 35, 72] }
+  },
+  Bind: {
+    attack: { A: ['A Lobby, sortie A Short', 57.2, 51.7], M: ['A Lobby, sortie vers Bath', 72, 61], B: ['B Fountain, vers B Long', 33, 65], BS: ['B Link, vers B Short', 39.7, 58.6] },
+    defense: { A: ['A Site, entrée A Short', 61.9, 39.7], M: ['A Lamps, côté A Site', 61, 35], B: ['B Site, entrée Hookah', 29, 34] }
+  },
+  Breeze: {
+    attack: { A: ['A Lobby, vers A Shop', 66, 75], M: ['Mid Bottom', 52, 66], B: ['Attacker Side Snake, vers B Main', 25.8, 63.1], BS: ['Mid Cannon, vers B', 29.4, 63.3] },
+    defense: { A: ['A Site, sortie vers A Shop', 81, 51], M: ['Mid Nest, côté défense', 45.6, 19.4], B: ['B Site, entrée B Main', 13.3, 41.4] }
+  },
+  Corrode: {
+    attack: { A: ['A Lobby, sortie A Main', 68, 29], M: ['Mid Bottom, côté Lobby', 71.7, 57.8], B: ['B Lobby, sortie B Main', 65, 69], BS: ['B Lobby, jonction Mid', 70, 65] },
+    defense: { A: ['A Yard, passage A Main', 49.7, 25], M: ['Mid Window, côté défense', 31, 51], B: ['B Site, entrée B Main', 43, 78] }
+  },
+  Fracture: {
+    attack: { A: ['A Hall, sortie A Main', 60, 86.4], M: ['Attacker Side Bridge, côté Arcade', 39, 13], B: ['B Tree, sortie B Main', 36, 82], BS: ['Attacker Side Bridge, vers B Arcade', 38, 13] },
+    defense: { A: ['A Site, sortie vers A Main', 81, 66], M: ['B Link, vers Arcade', 39, 43], B: ['B Site, devant B Main', 18, 61] }
+  },
+  Haven: {
+    attack: { A: ['A Garden, vers A Lobby', 74, 37], M: ['Mid Window', 68.3, 46.7], B: ['Mid Window, sortie Courtyard', 68.3, 46.7], C: ['C Lobby, vers C Long', 74, 74], BS: ['C Lobby, vers Mid Doors', 69.7, 69.4] },
+    defense: { A: ['A Site, entrée A Long', 49, 13], M: ['Mid Doors, côté C Garage', 46, 64], B: ['B Site, porte Mid Courtyard', 45, 49.4], C: ['C Site, entrée C Long', 48.1, 79.4] }
+  },
+  Icebox: {
+    attack: { A: ['Sortie vers A Belt, côté achat', 33, 73], M: ['Mid Blue, côté achat', 33.6, 51.1], B: ['B Garage, vers B Green', 32, 45], BS: ['Mid Blue, route vers Tube', 33.6, 51.9] },
+    defense: { A: ['A Site, face à A Nest', 68.9, 79.4], M: ['Mid Boiler, côté défense', 66.9, 51.4], B: ['B Site, entrée B Green', 48.1, 24.2] }
+  },
+  Lotus: {
+    attack: { A: ['A Lobby, vers A Root', 70, 69], M: ['B Pillars, côté Lobby', 56.1, 73.9], B: ['B Pillars, vers B Main', 56.1, 73.9], C: ['C Lobby, sortie C Mound', 39, 79], BS: ['A Lobby, accès vers A Link via A Main', 70, 69] },
+    defense: { A: ['A Site, sortie A Main', 73.9, 44.4], M: ['A Link, côté B', 62, 47], B: ['B Site, entrée B Main', 48, 47], C: ['C Bend, entrée C Main', 17, 58] }
+  },
+  Pearl: {
+    attack: { A: ['A Restaurant, vers A Main', 75, 63], M: ['Mid Shops, côté Mid Plaza', 39.4, 68.1], B: ['B Club, vers B Ramp', 38, 81], BS: ['Mid Shops, route vers B Link', 39.4, 68.1] },
+    defense: { A: ['A Site, entrée A Main', 83.9, 39.4], M: ['Mid Connector, côté défense', 57.8, 43.9], B: ['B Site, entrée B Main', 11.7, 48.9] }
+  },
+  Split: {
+    attack: { A: ['A Lobby, vers A Main', 63.1, 17.8], M: ['B Link, vers Mid Bottom', 63, 75], B: ['B Lobby, devant B Garage', 70, 82], BS: ['B Link, vers Mid Mail', 63, 75] },
+    defense: { A: ['A Rafters, devant A Main', 34, 25], M: ['Mid Vent, côté défense', 43, 45], B: ['B Site, devant B Garage', 39.4, 81.9] }
+  },
+  Summit: {
+    attack: { A: ['A Lobby, vers A Main', 72, 71], M: ['Mid Tiles, côté Lobby', 46, 60], B: ['B Lobby, vers B Main', 36, 62], BS: ['Mid Tiles, vers B Link', 46, 60] },
+    defense: { A: ['A Site, passage vers A Garden', 91.1, 29.7], M: ['Mid Window, côté défense', 55, 34], B: ['B Site, passage vers B Main', 17, 38] }
+  },
+  Sunset: {
+    attack: { A: ['A Lobby, devant A Main', 72, 63], M: ['Mid Bottom', 42, 63], B: ['B Lobby, devant B Main', 37, 67], BS: ['Mid Bottom, route vers Market', 42, 63] },
+    defense: { A: ['A Site, vers A Main', 73, 43], M: ['Mid Top, côté défense', 49.7, 31.7], B: ['B Site, devant B Main', 9, 47] }
+  }
+};
+
+const sentinelSetups = {
+  Chamber: {
+    opening: [['Trademark', 'Pose le piège au sol juste à l’intérieur du passage, avec sa détection orientée vers la traversée.'], ['Rendezvous', 'Pose le point de repli derrière un couvert proche et vérifie ta portée avant de prendre le duel.']]
+  },
+  Cypher: {
+    opening: [['Fil de détente', 'Tends le fil entre les deux parois du passage, à hauteur de taille. Vérifie que le fil couvre bien la traversée.'], ['Caméra espionne', 'Choisis une surface en hauteur, côté site, avec une vue oblique sur l’entrée. Varie la surface entre les manches.']]
+  },
+  Killjoy: {
+    opening: [['Bot d’alarme', 'Pose le bot au sol juste côté allié de l’entrée. Garde sa zone d’activation à portée.'], ['Tourelle', 'Place la tourelle sur un couvert qui voit l’arrivée par le côté. Évite de la coller au bot.']]
+  },
+  Deadlock: {
+    opening: [['Capteur sonique', 'Fixe-le sur le mur du passage où les adversaires vont courir, tirer ou poser. Le capteur réagit au bruit.']],
+    contact: [['Barrière', 'Lance la barrière sur le passage après le premier contact pour isoler la vague suivante.']]
+  },
+  Sage: {
+    contact: [['Mur de Sage', 'Oriente le mur en travers du passage à ralentir, ou devant la ligne de vue qui menace la pose.'], ['Orbe de lenteur', 'Garde une orbe pour la zone de traversée quand les premiers adversaires se montrent.']]
+  },
+  Veto: {
+    opening: [['Chokehold', 'Pose le piège sur le côté du passage où les adversaires vont déboucher. Joue le contact depuis un couvert.']],
+    contact: [['Intercepteur', 'Place l’intercepteur à couvert, avec une ligne vers l’endroit d’arrivée des utilitaires. Active-le sur la première vague.']]
+  },
+  Vyse: {
+    opening: [['Shear', 'Place Shear sur le mur latéral de l’entrée étroite pour séparer le premier joueur du suivant.'], ['Rose', 'Fixe la rose sur une surface côté site d’où sa flash voit le passage. Annonce-la avant de l’activer.']]
+  }
+};
+
+const rearUtility = {
+  Cypher: ['Fil de détente', 'Ferme le retour avec un fil entre deux parois, puis rejoins le groupe.'],
+  Killjoy: ['Tourelle', 'Oriente la tourelle vers le retour et vérifie sa portée avant de poursuivre.'],
+  Chamber: ['Trademark', 'Pose le piège sur le retour, puis vérifie qu’il reste à portée pendant ton déplacement.'],
+  Vyse: ['Shear', 'Fixe Shear sur un côté du passage de retour une fois l’accès allié.'],
+  Deadlock: ['Capteur sonique', 'Couvre une zone où une rotation va courir ou tirer. Confie le flank silencieux à un joueur.'],
+  Veto: ['Chokehold', 'Pose le piège dans le passage que l’adversaire pourrait reprendre une fois le secteur contrôlé.'],
+  Sage: ['Mur de Sage', 'Garde le mur pour couper une ligne de reprise ou protéger la pose après le contrôle du site.']
+};
+
+const smokeSpots = {
+  Ascent: {
+    'Defender Side Spawn': ['Sortie CT vers B', 25, 60.3],
+    'A Tree': ['Porte Tree vers A Site', 33.1, 25.3],
+    'Mid Market': ['Porte Market vers B Site', 29, 65]
+  },
+  Haven: {
+    'A Tower': ['Ouverture de A Tower vers le site', 33, 18],
+    'C Link': ['Sortie C Link vers C Site', 35, 72.5]
+  }
+};
+
+function sentinelEquipment(mapName, side, plan, task, spot) {
+  if (!sentinelSetups[task.agent]) return [];
+  const [place, x, y] = spot;
+  const start = { place, point: [x, y] };
+  const points = mapArt[mapName].points;
+  const siteRoute = maps[mapName][task.lane === 'M' ? plan.site : task.lane];
+  const site = siteRoute || maps[mapName][plan.site];
+  const cover = { place: site.anchor, point: points[site.anchor] };
+  const describe = ([name, instruction], where, phase) => ({
+    ...where, number: task.number, agent: task.agent, name, instruction, phase, kind: 'sentinel'
+  });
+
+  if (side === 'attack') {
+    // Sage protège la pose sur le site. Les autres couvrent une traversée déjà gagnée.
+    const where = task.agent === 'Sage' ? cover : start;
+    return [describe(rearUtility[task.agent], where, 'contact')];
+  }
+
+  const setup = sentinelSetups[task.agent];
+  return [
+    ...(setup.opening || []).map((action, index) => describe(action, index ? cover : start, 'start')),
+    ...(setup.contact || []).map((action, index) => describe(action, index ? cover : start, 'contact'))
+  ];
+}
+
+function smokeEquipment(mapName, order, money) {
+  const { player, targets, cue } = order;
+  if (player.role !== 'controller') return [];
+  const points = mapArt[mapName].points;
+  return targets.map((target, index) => {
+    const [place, x, y] = smokeSpots[mapName]?.[target] || [target, ...points[target]];
+    let name = 'Smoke';
+    let instruction = 'Place la smoke au ras de la sortie du passage pour couper la ligne adverse sans gêner le trajet allié.';
+    if (player.agent === 'Viper') {
+      name = index ? 'Orbe de poison' : 'Écran toxique';
+      instruction = index
+        ? 'Place l’orbe pour masquer le seuil du passage et annonce quand tu peux l’activer.'
+        : 'Aligne ton écran pour couper la vue sur ce passage. Vérifie la trajectoire sur ta minimap avant de le lancer.';
+    } else if (player.agent === 'Harbor') {
+      name = index ? 'Cove' : 'Mur de Harbor';
+      instruction = index
+        ? 'Place Cove pour couvrir cette traversée si la première ligne reste ouverte.'
+        : 'Courbe ton mur pour masquer le passage à l’arrivée du premier joueur.';
+    }
+    const availability = money === 'eco' || index > 0 ? ' Si la couverture est disponible.' : '';
+    return { point: [x, y], place, number: player.number, agent: player.agent, name,
+      instruction: `${cue} ${instruction}${availability}`, phase: 'contact', kind: 'smoke' };
+  });
+}
+
+function withTacticalPositions(mapName, side, plan) {
+  const spots = buySpots[mapName][side];
+  const gear = plan.smokeOrders.flatMap(order => smokeEquipment(mapName, order, plan.money));
+  const tasks = plan.tasks.map(task => {
+    const spot = spots[task.lane] || spots.M;
+    const [label, x, y] = spot;
+    const items = sentinelEquipment(mapName, side, plan, task, spot);
+    gear.push(...items);
+    return {
+      ...task,
+      start: { label, point: [x, y] }
+    };
+  });
+  return { ...plan, tasks, gear };
+}
+
 const roles = {
   duelist: { label: 'Duelliste', icon: 'bolt' },
   controller: { label: 'Contrôleur', icon: 'cloud' },
@@ -1824,7 +2052,7 @@ const maps = {
     B: route('B Main', 'B Lobby', 'Mid Market', 'B Site', 'B Boat House', ['Mid Market', 'Defender Side Spawn'], 'B Main')
   },
   Bind: {
-    mid: 'A Short', rotation: 'B Link',
+    mid: 'A Bath', rotation: 'B Link',
     A: route('A Short', 'A Lobby', 'A Bath', 'A Site', 'A Lamps', ['A Tower', 'A Lamps'], 'A Short'),
     B: route('B Long', 'B Fountain', 'B Short', 'B Site', 'B Elbow', ['B Hall', 'B Elbow'], 'B Long')
   },
@@ -1834,7 +2062,7 @@ const maps = {
     B: route('B Main', 'Mid Cannon', 'B Tunnel', 'B Site', 'B Back', ['B Tunnel', 'B Elbow'], 'B Main')
   },
   Fracture: {
-    mid: 'Attacker Side Spawn', rotation: 'Defender Side Spawn',
+    mid: 'B Arcade', rotation: 'B Link',
     A: route('A Main', 'A Hall', 'A Dish', 'A Site', 'A Rope', ['A Link', 'A Rope'], 'A Main'),
     B: route('B Main', 'B Tree', 'B Arcade', 'B Site', 'B Generator', ['B Canteen', 'B Tower'], 'B Main')
   },
@@ -1979,6 +2207,99 @@ const recommendations = {
   }
 };
 
+const compositionStyles = {
+  balanced: 'Équilibrée',
+  pressure: 'Pression rapide',
+  control: 'Contrôle'
+};
+
+const compositionVariants = {
+  Abyss: {
+    pressure: [['Jett', 'Neon', 'Sova', 'Omen', 'Chamber'], 'Gagner la première ligne',
+      'Omen coupe la vue du sniper et Sova ouvre au drone. Jett prend l’abri le plus proche, Neon enchaîne au même signal. Chamber tient le retour.'],
+    control: [['Jett', 'Sova', 'Omen', 'Viper', 'Killjoy'], 'Couvrir les longues diagonales',
+      'Viper découpe le site, Omen garde une smoke de reprise et Sova sécurise le couloir avant le départ de Jett. Killjoy surveille le retour à portée.']
+  },
+  Ascent: {
+    pressure: [['Jett', 'Phoenix', 'Sova', 'Clove', 'Cypher'], 'Faire tomber le premier angle',
+      'Sova sonde le site, Clove coupe Tree ou Market et Jett prend l’espace. Phoenix annonce sa flash pour le duel suivant. Cypher garde le retour.'],
+    control: [['Jett', 'Sova', 'Omen', 'Cypher', 'Killjoy'], 'Jouer les reprises en gardant les deux sites',
+      'Cypher lit le retour et Killjoy retient la première vague sur l’autre site. Omen coupe une liaison et Sova vérifie le Mid avant que Jett avance.']
+  },
+  Bind: {
+    pressure: [['Raze', 'Neon', 'Skye', 'Brimstone', 'Cypher'], 'Entrer en binôme sur site',
+      'Skye vérifie Lamps ou Hookah. Brimstone pose ses smokes ensemble, Raze déloge l’angle court et Neon reprend le duel. Cypher couvre le retour.'],
+    control: [['Raze', 'Skye', 'Brimstone', 'Viper', 'Sage'], 'Temporiser avant de choisir le téléporteur',
+      'Viper conserve une ligne de couverture pendant que Skye compte les défenseurs. Raze force le premier recul et Sage garde son mur pour protéger la pose.']
+  },
+  Breeze: {
+    pressure: [['Jett', 'Neon', 'Sova', 'Viper', 'Chamber'], 'Traverser les longues lignes avec le mur',
+      'Sova scout au drone. Jett et Neon avancent à deux quand l’écran de Viper est haut. Chamber garde une ligne longue et annonce le retour.'],
+    control: [['Jett', 'Sova', 'Viper', 'Harbor', 'Cypher'], 'Découper le site avec deux couvertures',
+      'Viper coupe la première diagonale et Harbor conserve son mur pour la seconde. Sova vérifie les angles avant que Jett entre, Cypher surveille l’arrière.']
+  },
+  Corrode: {
+    pressure: [['Neon', 'Phoenix', 'Fade', 'Omen', 'Cypher'], 'Prendre Mid au premier contact',
+      'Fade nettoie une zone de Mid puis Omen coupe le renfort de Window. Neon gagne le premier couvert sur la flash de Phoenix. Cypher garde le retour.'],
+    control: [['Raze', 'Fade', 'Omen', 'Deadlock', 'Sage'], 'Tenir les accès étroits',
+      'Fade donne l’info, Omen isole les liaisons et Raze déloge un angle serré. Deadlock isole le passage tandis que Sage garde un ralentissement pour la seconde vague.']
+  },
+  Fracture: {
+    pressure: [['Neon', 'Jett', 'Breach', 'Brimstone', 'Cypher'], 'Entrer par deux côtés sur un même signal',
+      'Breach annonce le stun, Brimstone ferme la liaison et les deux duellistes débouchent au même moment. Cypher surveille la rotation opposée.'],
+    control: [['Raze', 'Fade', 'Astra', 'Cypher', 'Killjoy'], 'Couvrir les deux arrières',
+      'Cypher et Killjoy répartissent leur surveillance entre les accès. Astra couvre à distance. Fade révèle le coin à nettoyer avant que Raze prenne l’espace.']
+  },
+  Haven: {
+    pressure: [['Neon', 'Jett', 'Sova', 'Omen', 'Chamber'], 'Basculer après le premier duel',
+      'Sova confirme le passage et Omen coupe la reprise. Neon et Jett pressent ensemble. Chamber garde une ligne de repli pendant la rotation.'],
+    control: [['Jett', 'Sova', 'Omen', 'Cypher', 'Sage'], 'Tenir trois sites avec de l’info',
+      'Cypher surveille un accès et Sage ralentit le contact sur un autre site. Sova confirme le spike puis Omen couvre la reprise avec Jett.']
+  },
+  Icebox: {
+    pressure: [['Jett', 'Raze', 'Sova', 'Viper', 'Killjoy'], 'Déloger la hauteur',
+      'Sova trouve l’angle haut, Raze le déloge et Jett prend la place. Viper couvre la traversée. Killjoy garde le retour avant la pose.'],
+    control: [['Jett', 'Sova', 'Viper', 'Omen', 'Sage'], 'Ouvrir une ligne de pose protégée',
+      'Viper et Omen séparent les angles de reprise. Sova vérifie le couvert de la pose, Jett le protège et Sage érige son mur au signal.']
+  },
+  Lotus: {
+    pressure: [['Raze', 'Neon', 'Fade', 'Clove', 'Cypher'], 'Sortir de Rubble en binôme',
+      'Fade repère le premier angle, Raze le déloge et Neon reprend le duel. Clove fume le renfort et Cypher conserve un accès surveillé avant de tourner.'],
+    control: [['Raze', 'Fade', 'Omen', 'Viper', 'Vyse'], 'Faire dépenser les utilitaires sur trois sites',
+      'Viper maintient une présence tandis qu’Omen garde de la couverture pour la rotation. Fade confirme l’ouverture, Raze entre et Vyse ralentit la reprise.']
+  },
+  Pearl: {
+    pressure: [['Neon', 'Phoenix', 'Fade', 'Omen', 'Chamber'], 'Jouer les contacts courts à deux',
+      'Fade vérifie une zone d’Art ou de B. Omen ferme une ligne et Neon part sur la flash de Phoenix. Chamber tient une ligne de repli.'],
+    control: [['Jett', 'Sova', 'Astra', 'Viper', 'Killjoy'], 'Garder B Long et le Mid',
+      'Astra garde ses étoiles pour la reprise, Viper coupe la longue ligne et Sova vérifie la zone de pose. Jett engage avec Killjoy en couverture du retour.']
+  },
+  Split: {
+    pressure: [['Raze', 'Neon', 'Fade', 'Omen', 'Cypher'], 'Déborder depuis Mid',
+      'Fade nettoie un coin de Mid, Omen coupe une hauteur et les deux duellistes débouchent à la même annonce. Cypher garde la rotation opposée.'],
+    control: [['Raze', 'Fade', 'Omen', 'Viper', 'Sage'], 'Fermer les hauteurs avant la traversée',
+      'Omen et Viper coupent les lignes des hauteurs. Fade vérifie le pied de la montée pour Raze. Sage conserve son mur pour le contact du Mid.']
+  },
+  Summit: {
+    pressure: [['Neon', 'Phoenix', 'Breach', 'Clove', 'Chamber'], 'Disputer le Mid dès le signal',
+      'Breach annonce le stun et Clove isole une ligne du Mid. Neon avance sur la flash de Phoenix, Chamber tient le retour depuis un couvert.'],
+    control: [['Jett', 'Fade', 'Omen', 'Cypher', 'Sage'], 'Ralentir les rotations par le Mid',
+      'Cypher garde un accès et Sage freine les traversées. Fade vérifie les angles avant l’entrée de Jett pendant qu’Omen garde une smoke pour la reprise.']
+  },
+  Sunset: {
+    pressure: [['Neon', 'Phoenix', 'Sova', 'Clove', 'Cypher'], 'Prendre B Main avant la rotation',
+      'Sova scanne, Clove coupe Market et Neon prend l’espace sur la flash de Phoenix. Cypher annonce le retour et rejoint seulement après le contrôle.'],
+    control: [['Neon', 'Fade', 'Omen', 'Cypher', 'Sage'], 'Fixer Market et gagner le temps de pose',
+      'Fade lit le Mid, Omen garde une smoke pour Market et Neon engage après confirmation. Cypher couvre l’arrière, Sage ralentit la reprise.']
+  }
+};
+
+function recommendationFor(map, style) {
+  if (style === 'balanced') return recommendations[map];
+  const [picks, focus, why] = compositionVariants[map][style];
+  return { picks, focus, why };
+}
+
 const entryUtility = {
   Jett: 'Prépare ton dash et utilise une Cloudburst pour créer un premier abri.',
   Neon: 'Cours au signal et glisse seulement quand le deuxième joueur peut te suivre.',
@@ -2050,33 +2371,38 @@ function coverUtility(player, targets) {
   return `Surveille ${first} depuis un couvert et annonce toute traversée${second ? ` ou une ligne ouverte vers ${second}` : ''}.`;
 }
 
-function makeTasks(positions, team, instructions) {
+function makeTasks(positions, team, instructions, lanes) {
   const tasks = slots.map(([key]) => {
     const player = team[key];
     const [position, label, action] = positions[key];
     const lowBuyAction = instructions?.[key];
-    return { ...player, position, label, action: lowBuyAction || action };
+    return { ...player, position, label, action: lowBuyAction || action, lane: lanes[key] };
   });
   return tasks.sort((a, b) => a.number - b.number);
 }
 
 function attackPlan(map, team, index, money) {
   const other = map.C ? 'C' : 'B';
-  const site = ['A', other, 'B', other, 'A'][index];
+  const site = ['A', other, 'B', other, 'A', other][index];
   const target = map[site];
   const far = site === 'A' ? map[other] : map.A;
   const split = index === 2;
   const bluff = index === 3;
   const defaultPlay = index === 4;
   const slow = index === 1;
-  const title = [`Exécution sur A`, `Pression lente sur ${site}`, `Prise en tenaille sur ${site}`, `Leurre A, rotation ${site}`, 'Default puis regroupement'][index];
-  const ready = `Touche ${target.entry} après confirmation de l’info et de la couverture.`;
+  const lurk = index === 5;
+  const title = [`Exécution sur A`, `Pression lente sur ${site}`, `Prise en tenaille sur ${site}`, `Leurre A, rotation ${site}`, 'Default 2–1–2', `Lurk A pendant la pression ${site}`][index];
+  const ready = defaultPlay
+    ? `Montre de la présence vers ${target.entry} et garde un couvert jusqu’à l’appel de regroupement.`
+    : `Touche ${target.entry} après confirmation de l’info et de la couverture.`;
   const trigger = bluff
-    ? `Déclenche sur ${target.entry} quand le joueur au leurre annonce une rotation ou des utilitaires dépensés. Regroupe si le défenseur reste ancré.`
-    : split
+    ? `Deux joueurs montrent A et annoncent les rotations ou les utilitaires forcés. Le groupe de trois garde le spike à couvert vers ${target.entry} et entre après une réaction confirmée. Gardez une sortie si les défenseurs restent en place.`
+    : lurk
+      ? `Quatre joueurs mettent la pression sur ${target.entry} avec le spike. Le joueur seul vers ${far.entry} attend ce contact, annonce les rotations entendues et avance seulement si l’accès est libre.`
+      : split
       ? `Annonce « prêt » sur ${target.entry} et ${target.split}. Les deux groupes entrent sur le même signal.`
       : defaultPlay
-        ? `Fixe ${map.mid} et ${far.entry}, puis appelle « groupe A » si le duel d’ouverture ou l’info ouvre ${target.entry}.`
+        ? `Deux joueurs se placent côté A, un prend l’info vers ${map.mid} et deux se placent côté ${other}. Après la première info, annoncez le site et regroupez le spike avec un binôme.`
         : slow
           ? `Fais dépenser le premier utilitaire vers ${target.entry}. Lance l’entrée quand la zone est confirmée et qu’il reste assez de temps pour poser.`
           : `Attends l’info de l’initiateur, coupe les lignes de reprise et envoie l’entrée au même signal.`;
@@ -2086,11 +2412,17 @@ function attackPlan(map, team, index, money) {
     : 'Annonce ton angle et reprends le premier duel à une position où tu vois ton binôme.';
   const positions = {
     entry: [target.entry, 'Entrée', `${entryUtility[team.entry.agent] || 'Prends le premier angle avec ton binôme.'} ${ready}`],
-    info: [defaultPlay ? map.mid : target.staging, 'Info / ouverture', `${reconUtility[team.info.agent] || 'Observe avec ton binôme depuis un couvert et annonce le premier contact.'} Donne le signal à l’entrée.`],
-    smokes: [target.staging, 'Couverture', `${coverUtility(team.smokes, target.cut)} Garde une ressource de reprise si ton kit le permet.`],
-    anchor: [bluff ? far.entry : defaultPlay ? far.staging : target.staging, bluff ? 'Leurre' : 'Arrière-garde', bluff
-      ? `Montre de la présence vers ${far.entry}, annonce la réaction puis replie-toi sans prendre le spike.`
-      : `${team.anchor.role === 'sentinel' ? holdUtility[team.anchor.agent] || 'Surveille le retour avec ton utilitaire.' : 'Vérifie le retour avant de quitter ton couvert.'} Rejoins la pose quand l’arrière est couvert.`],
+    info: bluff
+      ? [far.staging, 'Info du leurre', `Montre un utilitaire ou une présence vers ${far.entry} avec le joueur au leurre. Annonce où la défense répond, puis replie-toi à couvert.`]
+      : [defaultPlay ? map.mid : target.staging, 'Info / ouverture', `${reconUtility[team.info.agent] || 'Observe avec ton binôme depuis un couvert et annonce le premier contact.'} Donne le signal à l’entrée.`],
+    smokes: defaultPlay
+      ? [far.staging, 'Contrôle du côté opposé', `Contrôle ${far.entry} avec ton binôme. Garde la couverture pour le site annoncé après l’info.`]
+      : [target.staging, 'Couverture', `${coverUtility(team.smokes, target.cut)} Garde une ressource de reprise si ton kit le permet.`],
+    anchor: [bluff || lurk ? far.entry : defaultPlay ? far.staging : target.staging,
+      bluff ? 'Leurre' : lurk ? 'Lurk' : defaultPlay ? 'Contrôle du côté opposé' : 'Arrière-garde',
+      bluff ? `Montre de la présence vers ${far.entry} avec l’initiateur, annonce la réaction puis replie-toi sans prendre le spike.`
+        : lurk ? `Attends le bruit de tes quatre alliés depuis ${far.entry}. Coupe une rotation isolée si le passage est libre. En cas de doute, garde le retour et rejoins le groupe. Laisse le spike au binôme.`
+        : `${team.anchor.role === 'sentinel' ? holdUtility[team.anchor.agent] || 'Surveille le retour avec ton utilitaire.' : 'Vérifie le retour avant de quitter ton couvert.'} Rejoins la pose quand l’arrière est couvert.`],
     flex: [split ? target.split : target.entry, split ? 'Deuxième accès' : 'Reprise du duel / spike',
       `${supports} ${split ? 'Attends le « prêt » du groupe principal avant de déboucher.' : `Si tu portes le spike, pose pour ${target.plant} une fois le site sécurisé.`}`]
   };
@@ -2109,6 +2441,20 @@ function attackPlan(map, team, index, money) {
     positions.flex[0] = target.entry;
     positions.flex[1] = 'Reprise du duel / spike';
   }
+  const lanes = lowBuy
+    ? { entry: site, info: site, smokes: site, anchor: site, flex: site }
+    : { entry: site, info: bluff ? 'A' : defaultPlay ? 'M' : site, smokes: defaultPlay ? other : site,
+      anchor: bluff || lurk ? 'A' : defaultPlay ? other : site, flex: split ? 'BS' : site };
+  const smokeOrders = defaultPlay && !lowBuy
+    ? [
+      { player: team.smokes, targets: [target.cut[0]], cue: 'Seulement si l’équipe se regroupe sur A.' },
+      { player: team.smokes, targets: [far.cut[0]], cue: `Seulement si l’équipe se regroupe sur ${other}.` }
+    ]
+    : [{ player: team.smokes, targets: target.cut.slice(0, lowBuy || team.flex.role === 'controller' ? 1 : 2),
+      cue: bluff && !lowBuy ? 'Coupe la reprise quand le leurre a déclenché une rotation.' : 'Pose la couverture au signal, juste avant le premier passage.' }];
+  if (!defaultPlay && !lowBuy && team.flex.role === 'controller') {
+    smokeOrders.push({ player: team.flex, targets: [target.cut[1]], cue: 'Coordonne cette deuxième couverture avec ton contrôleur.' });
+  }
   const infoCall = team.info.agent ? `${team.info.agent} prend l’info` : 'On prend l’info à deux';
   const smokeCall = team.smokes.role === 'controller'
     ? `${team.smokes.agent} coupe ${target.cut[0]}`
@@ -2117,22 +2463,27 @@ function attackPlan(map, team, index, money) {
   const call = lowBuy
     ? `Éco sur ${site}. On reste groupés vers ${target.entry} et on reprend le premier duel.`
     : bluff
-      ? `On montre A puis on rejoint ${target.entry} si la défense tourne. Le spike reste avec le groupe.`
-      : split
+      ? `Deux font le fake A. Trois attendent vers ${target.entry} avec le spike et entrent si la défense tourne.`
+      : lurk
+        ? `Quatre jouent ${site} avec le spike. ${team.anchor.agent || 'Un joueur'} lurk vers ${far.entry} après le contact.`
+        : defaultPlay
+          ? `Deux A, une info vers ${map.mid}, deux ${other}. On lit la défense avant d’annoncer le regroupement.`
+          : split
         ? `${site} par ${target.entry} et ${target.split}. On entre ensemble au signal.`
         : `${site} par ${target.entry}. ${infoCall}, ${smokeCall}, ${entryCall}.`;
   return {
     title: lowBuy ? `Éco groupée sur ${site}` : title,
-    type: lowBuy ? 'Jeu court' : ['Exécution', 'Jeu lent', 'Split', 'Rotation', 'Default'][index],
+    type: lowBuy ? 'Jeu court' : ['Exécution', 'Jeu lent', 'Split', 'Fake', 'Default', 'Lurk'][index],
     description: lowBuy ? `Joue à courte distance depuis ${target.entry}. Le groupe cherche une pose et des duels reprenables.` : trigger,
     call,
-    tasks: makeTasks(positions, team, lowBuy),
+    tasks: makeTasks(positions, team, lowBuy, lanes),
+    smokeOrders,
     site,
     finish: `Après la pose, joue par deux depuis ${target.plant} et le site. Le premier contact déclenche le double peek.`
   };
 }
 
-function defensePlan(map, team, index, money) {
+function defensePlan(mapName, map, team, index, money) {
   const otherSite = map.C ? 'C' : 'B';
   const favored = index === 1 || index === 4 ? otherSite : 'A';
   const target = map[favored];
@@ -2143,7 +2494,13 @@ function defensePlan(map, team, index, money) {
   const cross = index === 3;
   const delay = index === 4;
   const third = Boolean(map.C);
-  const rotate = map.rotation;
+  const defenseRead = {
+    Abyss: 'Mid Top', Ascent: 'Mid Pizza', Bind: 'A Lamps', Breeze: 'Mid Nest', Corrode: 'Mid Window',
+    Fracture: 'B Link', Icebox: 'Mid Boiler', Pearl: 'Mid Connector', Split: 'Mid Vent',
+    Summit: 'Mid Window', Sunset: 'Mid Top'
+  };
+  const rotate = mapName === 'Bind' ? (favored === 'A' ? 'A Tower' : 'B Hall')
+    : mapName === 'Fracture' ? `${favored} Link` : mapName === 'Corrode' ? 'Mid Window' : map.rotation;
   const flex = team.flex;
   const sentinel = team.anchor.agent;
   const offsite = `Garde le site ${farSite} jusqu’à confirmation du spike ou d’une entrée franche sur l’autre site.`;
@@ -2152,7 +2509,7 @@ function defensePlan(map, team, index, money) {
       retake ? `Cède la première ligne vers ${target.entry} et attends ton binôme avant de reprendre ${target.anchor}.`
         : cross ? `Tiens ${target.cover}. Prends le duel quand ton binôme contacte depuis ${target.anchor}.`
         : `Joue le contact de ${target.entry} depuis un couvert. Annonce le nombre puis décale vers ${target.anchor} si les utilitaires arrivent.`],
-    info: [early ? target.anchor : third ? map.B.anchor : map.mid, 'Info / lecture',
+    info: [early ? target.anchor : third ? map.B.anchor : defenseRead[mapName], 'Info / lecture',
       `${reconUtility[team.info.agent] || 'Prends l’info sur le premier bruit depuis un couvert.'} ${early ? 'Recule dès que ton info est confirmée.' : 'Annonce où le spike est vu avant de demander une rotation.'}`],
     smokes: [rotate, 'Couverture des rotations', `${coverUtility(team.smokes, [target.entry])} Garde une ressource pour ${far.entry} ou la reprise.`],
     anchor: [far.anchor, `Ancrage ${farSite}`, `${holdUtility[sentinel] || 'Reste à couvert et informe ton équipe sur le premier contact.'} ${offsite}`],
@@ -2181,8 +2538,19 @@ function defensePlan(map, team, index, money) {
   if (third && early) {
     positions.flex[2] = 'Reste en ancrage B pendant la prise d’info sur A ; ne pars qu’au spike confirmé.';
   }
+  const lanes = { entry: favored, info: early && !cross ? favored : third ? 'B' : 'M',
+    smokes: favored, anchor: farSite, flex: cross ? favored : third ? 'B' : farSite };
+  const smokeOrders = [{
+    player: team.smokes,
+    targets: [target.entry],
+    cue: retake && !lowBuy ? 'Coupe l’entrée au signal de la reprise.' : 'Attends le premier contact avant de fermer l’entrée.'
+  }];
+  if (!lowBuy && flex.role === 'controller' && !cross) {
+    smokeOrders.push({ player: flex, targets: [far.entry], cue: 'Ferme le deuxième accès après confirmation du contact.' });
+  }
+  const retakeAccess = target.cut.find(spot => spot !== target.cover) || target.anchor;
   const descriptions = [
-    `Couvre ${third ? 'les trois sites' : 'les deux sites et le Mid'}. Les joueurs de rotation attendent la confirmation du spike avant de s’engager.`,
+    `Couvre ${third ? 'les trois sites' : 'les deux sites et leurs accès'}. Les joueurs de rotation attendent la confirmation du spike avant de s’engager.`,
     `Accepte de céder la première ligne sur ${favored}. Si le spike est posé, synchronise la reprise à partir des deux accès disponibles.`,
     `Prends une lecture rapide de ${target.entry}, puis replie-toi sur ${target.anchor} avant le deuxième duel.`,
     `Installe deux angles sur A entre ${target.anchor} et ${target.cover}. Le premier contact déclenche le deuxième joueur.`,
@@ -2200,33 +2568,59 @@ function defensePlan(map, team, index, money) {
     type: lowBuy ? 'Jeu court' : ['Standard', 'Reprise', 'Prise d’info', 'Duel à deux', 'Temporisation'][index],
     description: lowBuy ? 'Joue à portée de reprise. Ferme un angle avec l’utilitaire disponible et garde les deux côtés couverts.' : descriptions[index],
     call: lowBuy ? `Éco défense. On tient des angles courts vers ${target.anchor} et ${far.anchor} pour jouer à deux.` : calls[index],
-    tasks: makeTasks(positions, team, lowBuy),
+    tasks: makeTasks(positions, team, lowBuy, lanes),
+    smokeOrders,
     site: favored,
-    finish: `Reprise ${delay ? 'après regroupement' : 'au même signal'} entre ${target.cut[0]} et ${target.cover}. Attends ton binôme avant de traverser une ligne ouverte.`
+    finish: `Reprise ${delay ? 'après regroupement' : 'au même signal'} entre ${retakeAccess} et ${target.cover}. Attends ton binôme avant de traverser une ligne ouverte.`
   };
+}
+
+const attackPresets = {
+  direct: { label: 'Exécution', index: 0 },
+  fake: { label: 'Fake', index: 3 },
+  lurk: { label: 'Lurk', index: 5 },
+  default: { label: 'Default', index: 4 }
+};
+
+const strategyCounts = { defense: 5, attack: 6 };
+
+function strategyOrder(match, history) {
+  const recent = history.slice(-2);
+  const pistol = match.number === 1 || match.number === 13;
+  let order = match.side === 'defense' ? [0, 2, 3, 1, 4] : [0, 1, 4, 2, 3, 5];
+  if (!pistol && !match.overtime && recent.length === 2 && recent.every(round => round.result === 'loss' && round.side === match.side)) {
+    order = match.side === 'defense' ? [4, 1, 3, 0, 2] : [1, 4, 0, 5, 2, 3];
+  } else if (!pistol && !match.overtime && recent.at(-1)?.result === 'loss' && recent.at(-1).side === match.side) {
+    order = match.side === 'defense' ? [2, 1, 4, 3, 0] : [1, 2, 4, 5, 3, 0];
+  } else if (!pistol) {
+    const shift = (match.number - 1) % order.length;
+    order = order.slice(shift).concat(order.slice(0, shift));
+  }
+  return order;
+}
+
+function attackPresetOffset(config, history, preset) {
+  const match = getMatch(config, history);
+  if (match.side === 'defense' || !attackPresets[preset]) return 0;
+  return strategyOrder(match, history).indexOf(attackPresets[preset].index);
 }
 
 function strategyFor(config, history, offset, economy = 'auto') {
   const match = getMatch(config, history);
   const map = maps[config.map];
-  const recent = history.slice(-2);
+  const order = strategyOrder(match, history);
   const pistol = match.number === 1 || match.number === 13;
-  let order = match.side === 'defense' ? [0, 2, 3, 1, 4] : [0, 1, 4, 2, 3];
-  if (!pistol && !match.overtime && recent.length === 2 && recent.every(round => round.result === 'loss' && round.side === match.side)) {
-    order = match.side === 'defense' ? [4, 1, 3, 0, 2] : [1, 4, 0, 2, 3];
-  } else if (!pistol && !match.overtime && recent.at(-1)?.result === 'loss' && recent.at(-1).side === match.side) {
-    order = match.side === 'defense' ? [2, 1, 4, 3, 0] : [1, 2, 4, 3, 0];
-  } else if (!pistol) {
-    const shift = (match.number - 1) % order.length;
-    order = order.slice(shift).concat(order.slice(0, shift));
-  }
   const money = economy === 'auto' ? (pistol ? 'pistol' : 'regular') : economy;
   const team = assignSlots(config.agents);
   const index = order[offset % order.length];
+  if (match.side === 'attack' && index === attackPresets.lurk.index && team.anchor.agent === 'Sage' &&
+      ['Viper', 'Omen', 'Astra', 'Yoru'].includes(team.flex.agent)) {
+    [team.anchor, team.flex] = [team.flex, team.anchor];
+  }
   const plan = match.side === 'attack'
     ? attackPlan(map, team, index, money)
-    : defensePlan(map, team, index, money);
-  return { ...plan, pistol, money };
+    : defensePlan(config.map, map, team, index, money);
+  return withTacticalPositions(config.map, match.side, { ...plan, pistol, money });
 }
 
 const icons = {
@@ -2324,9 +2718,16 @@ function setBackdrop(element, image) {
 const expandedMap = get('map-dialog');
 let activePlayer = 1;
 let currentPlan;
+let mapPhase = 'start';
+let selectedGear = null;
 
-function pinPositions(tasks, points) {
-  const anchors = tasks.map(task => points[task.position]);
+const phaseDetails = {
+  start: 'Repères d’attente côté allié. Vérifie la limite visible de ta barrière en jeu.',
+  contact: 'Les points indiquent les positions à rejoindre une fois la manche lancée.',
+  gear: 'Cercles pour les smokes, losanges pour les équipements. Touche un repère pour choisir quoi placer et quand.'
+};
+
+function pinPositions(anchors) {
   const pending = new Set(anchors.keys());
   const positions = anchors.map(point => [...point]);
   for (const index of pending) {
@@ -2369,7 +2770,8 @@ function renderMap(container, map, plan) {
   base.src = image;
   base.alt = `Plan de ${map} vu de dessus`;
   base.draggable = false;
-  const displayPoint = pinPositions(plan.tasks, points);
+  const anchors = plan.tasks.map(task => mapPhase === 'contact' ? points[task.position] : task.start.point);
+  const displayPoint = pinPositions(anchors);
   const items = Object.keys(maps[map]).filter(key => /^[A-C]$/.test(key)).map(site => {
     const label = el('span', site, 'site-label');
     label.classList.toggle('priority', site === plan.site);
@@ -2382,7 +2784,12 @@ function renderMap(container, map, plan) {
   });
   for (const [index, task] of plan.tasks.entries()) {
     const [x, y] = displayPoint[index];
-    const [anchorX, anchorY] = points[task.position];
+    const [anchorX, anchorY] = anchors[index];
+    if (mapPhase === 'start') {
+      const start = el('span', '', 'barrier-start');
+      place(start, anchorX, anchorY);
+      items.push(start);
+    }
     if (Math.hypot(x - anchorX, y - anchorY) > 1) {
       const connector = el('span', '', 'pin-leader');
       place(connector, anchorX, anchorY);
@@ -2393,40 +2800,126 @@ function renderMap(container, map, plan) {
     const pin = el('button', '', `map-pin ${task.role || 'unassigned'}`);
     pin.type = 'button';
     pin.dataset.player = task.number;
-    pin.setAttribute('aria-label', `${playerName(task)} · ${task.position}`);
-    pin.title = `${playerName(task)} · ${task.position}`;
+    const location = mapPhase === 'contact' ? task.position : task.start.label;
+    pin.setAttribute('aria-label', `${playerName(task)} · ${location}`);
+    pin.title = `${playerName(task)} · ${location}`;
+    pin.classList.toggle('dimmed', mapPhase === 'gear' && !plan.gear.some(item => item.number === task.number));
     pin.append(portrait(task.agent, 'pin-portrait'), el('span', task.number, 'pin-number'));
     place(pin, x, y);
     pin.addEventListener('click', () => selectPlayer(task.number));
     items.push(pin);
   }
+  if (mapPhase === 'gear') {
+    const gearPositions = pinPositions(plan.gear.map(item => item.point));
+    const occupied = [...displayPoint];
+    plan.gear.forEach((item, index) => {
+      const [x, y] = gearPositions[index];
+      const [anchorX, anchorY] = item.point;
+      const candidates = [[x, y], [x + 8, y], [x - 8, y], [x, y + 8], [x, y - 8],
+        [x + 8, y + 8], [x - 8, y + 8], [x + 8, y - 8], [x - 8, y - 8]];
+      const [screenX, screenY] = candidates.find(([cx, cy]) => cx >= 5 && cx <= 95 && cy >= 5 && cy <= 95 &&
+        occupied.every(([ox, oy]) => Math.hypot(cx - ox, cy - oy) >= 7)) || [x, y];
+      occupied.push([screenX, screenY]);
+      const line = el('span', '', 'pin-leader gear-leader');
+      place(line, anchorX, anchorY);
+      line.style.width = `${Math.hypot(screenX - anchorX, screenY - anchorY)}%`;
+      line.style.transform = `rotate(${Math.atan2(screenY - anchorY, screenX - anchorX)}rad)`;
+      const anchor = el('span', '', item.kind === 'smoke' ? 'gear-anchor smoke-anchor' : 'gear-anchor');
+      place(anchor, anchorX, anchorY);
+      const button = equipmentButton(item, index, 'gear-pin');
+      place(button, screenX, screenY);
+      items.push(line, anchor, button);
+    });
+  }
   container.replaceChildren(base, ...items);
+}
+
+function equipmentButton(item, index, className) {
+  const isMarker = className === 'gear-pin';
+  const button = el('button', isMarker ? '' : `${index + 1}. ${item.name}`, className);
+  if (isMarker) button.append(el('span', index + 1, 'gear-number'));
+  button.type = 'button';
+  button.classList.toggle('smoke-pin', item.kind === 'smoke');
+  button.dataset.gear = index;
+  button.setAttribute('aria-label', `${item.name} de ${item.agent} · ${item.place}`);
+  button.title = button.getAttribute('aria-label');
+  button.addEventListener('click', () => {
+    selectedGear = index;
+    activePlayer = item.number;
+    renderSelection();
+  });
+  return button;
 }
 
 function selectPlayer(number) {
   activePlayer = number;
+  const gearIndex = mapPhase === 'gear' ? currentPlan.gear.findIndex(item => item.number === number) : -1;
+  selectedGear = gearIndex >= 0 ? gearIndex : null;
+  renderSelection();
+}
+
+function renderSelection() {
   for (const element of document.querySelectorAll('[data-player]')) {
-    const selected = Number(element.dataset.player) === number;
+    const selected = Number(element.dataset.player) === activePlayer;
     element.classList.toggle('selected', selected);
-    element.setAttribute('aria-pressed', Number(element.dataset.player) === number);
+    element.setAttribute('aria-pressed', selected);
   }
-  const task = currentPlan.tasks.find(player => player.number === number);
-  if (!task) return;
-  for (const id of ['map-brief', 'expanded-brief']) {
-    const detail = get(id);
-    detail.replaceChildren(
-      el('strong', `${playerName(task)} · ${task.position}`),
-      el('p', task.action)
+  for (const element of document.querySelectorAll('[data-gear]')) {
+    const selected = Number(element.dataset.gear) === selectedGear;
+    element.classList.toggle('selected', selected);
+    element.setAttribute('aria-pressed', selected);
+  }
+  const task = currentPlan.tasks.find(player => player.number === activePlayer);
+  const gear = selectedGear === null ? null : currentPlan.gear[selectedGear];
+  const details = [];
+  if (gear && mapPhase === 'gear') {
+    details.push(
+      `${gear.agent} · ${gear.name} · ${gear.place}`,
+      `${gear.phase === 'start' ? 'Avant l’ouverture, si l’utilitaire est disponible' : 'Après l’ouverture'}. ${gear.instruction}`
     );
+  } else if (mapPhase === 'gear') {
+    details.push('Utilitaires à placer',
+      currentPlan.gear.length ? 'Sélectionne un repère numéroté sur la carte pour voir la consigne.' : 'Cette compo ne comprend pas de contrôleur ou de sentinelle avec des repères de placement.');
+  } else if (task) {
+    details.push(...(mapPhase === 'start'
+      ? [`${playerName(task)} · ${task.start.label}`, task.label === 'Lurk'
+        ? `Reste côté allié de la barrière. Après l’ouverture, attends le contact de ton équipe avant d’avancer vers ${task.position}.`
+        : `Attends du côté allié de la barrière. Ton repère après l’ouverture est ${task.position}.`]
+      : [`${playerName(task)} · ${task.position}`, task.action]));
   }
+  if (!details.length) return;
+  for (const id of ['map-brief', 'expanded-brief']) {
+    get(id).replaceChildren(el('strong', details[0]), el('p', details[1]));
+  }
+}
+
+function renderBoards(map, plan) {
+  renderMap(get('board'), map, plan);
+  if (expandedMap.open) renderMap(get('expanded-board'), map, plan);
+  for (const button of document.querySelectorAll('[data-map-phase]')) {
+    button.setAttribute('aria-pressed', button.dataset.mapPhase === mapPhase);
+  }
+  for (const id of ['board-phase-note', 'expanded-phase-note']) get(id).textContent = phaseDetails[mapPhase];
+  const list = get('board-equipment-list');
+  list.hidden = mapPhase !== 'gear' || !plan.gear.length;
+  list.replaceChildren(...(mapPhase === 'gear'
+    ? plan.gear.map((item, index) => equipmentButton(item, index, 'button equipment-chip'))
+    : []));
+  renderSelection();
+}
+
+for (const button of document.querySelectorAll('[data-map-phase]')) {
+  button.addEventListener('click', () => {
+    mapPhase = button.dataset.mapPhase;
+    selectedGear = null;
+    renderBoards(state.config.map, currentPlan);
+  });
 }
 
 function renderPlans(map, plan) {
   currentPlan = plan;
   get('board-map-name').textContent = map;
   get('map-dialog-title').textContent = map;
-  renderMap(get('board'), map, plan);
-  if (expandedMap.open) renderMap(get('expanded-board'), map, plan);
   const filled = plan.tasks.filter(player => player.agent).length;
   get('agent-count').textContent = `${filled}/5 agents`;
   get('strategy-finish').textContent = plan.finish;
@@ -2437,21 +2930,22 @@ function renderPlans(map, plan) {
     heading.dataset.player = task.number;
     heading.setAttribute('aria-label', `Afficher ${playerName(task)} sur la carte`);
     const labels = el('span', '', 'player-labels');
-    labels.append(el('strong', playerName(task)), el('small', `${task.label} · ${task.position}`));
+    labels.append(el('strong', playerName(task)), el('small', task.label));
     heading.append(portrait(task.agent, 'player-portrait'), labels, el('span', task.number, 'mission-number'));
     heading.addEventListener('click', () => selectPlayer(task.number));
-    card.append(heading, el('p', task.action));
+    const positions = el('div', '', 'player-positions');
+    positions.append(el('span', `Avant · ${task.start.label}`), el('span', `Après · ${task.position}`));
+    card.append(heading, positions, el('p', task.action, 'player-action'));
     return card;
   }));
-  selectPlayer(activePlayer);
+  renderBoards(map, plan);
 }
 
 get('expand-map').addEventListener('click', () => {
   get('map-zoom').value = '100';
   get('expanded-board').style.width = '100%';
-  renderMap(get('expanded-board'), state.config.map, currentPlan);
-  selectPlayer(activePlayer);
   expandedMap.showModal();
+  renderBoards(state.config.map, currentPlan);
   get('map-viewport').scrollTo(0, 0);
 });
 get('close-map').addEventListener('click', () => expandedMap.close());
@@ -2524,7 +3018,10 @@ function render() {
     ? 'Retrouve les calls joués dans l’historique ou démarre un nouveau match.'
     : quickMode ? strategy.call : strategy.description;
   get('tactical-layout').hidden = match.finished;
-  if (!match.finished) renderPlans(config.map, strategy);
+  if (!match.finished) {
+    selectedGear = null;
+    renderPlans(config.map, strategy);
+  }
   renderHistory(get('mini-history'), true, 3);
   renderHistory(get('full-history'), false, history.length);
   get('history-title').textContent = `${config.map} · ${match.wins} – ${match.losses}`;
@@ -2539,6 +3036,7 @@ function record(result) {
   if (match.finished) return;
   const strategy = strategyFor(config, history, offset, economy);
   state = { config, history: [...history, { result, title: strategy.title, side: match.side, offset, economy }], offset: 0, economy: 'auto' };
+  mapPhase = 'start';
   save();
   render();
   const score = getScore(state.history);
@@ -2556,7 +3054,9 @@ get('undo').addEventListener('click', () => {
   announce('Dernier résultat annulé.');
 });
 get('alternate').addEventListener('click', () => {
-  state = { ...state, offset: (state.offset + 1) % 5 };
+  const { side } = getMatch(state.config, state.history);
+  state = { ...state, offset: (state.offset + 1) % strategyCounts[side] };
+  mapPhase = 'start';
   save();
   render();
 });
@@ -2575,6 +3075,9 @@ economySelect.addEventListener('change', () => {
 
 const dialog = get('settings-dialog');
 let creating = false;
+let selectedCompositionStyle = 'balanced';
+let selectedPreset = 'direct';
+let pendingPreset = null;
 const practiceMaps = Object.keys(maps).filter(map => !rankedMaps.includes(map)).sort();
 const compositionSelect = get('composition-map');
 for (const select of [get('map-select'), compositionSelect]) {
@@ -2591,9 +3094,39 @@ for (const select of [get('map-select'), compositionSelect]) {
 }
 compositionSelect.value = rankedMaps.includes(state.config.map) ? state.config.map : defaultMap;
 
+function renderChoices(container, choices, current, onChoose) {
+  container.replaceChildren(...Object.entries(choices).map(([key, label]) => {
+    const button = el('button', label, 'button choice-item');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', key === current);
+    button.addEventListener('click', () => onChoose(key));
+    return button;
+  }));
+}
+
 function renderComposition() {
   const map = compositionSelect.value;
-  const plan = recommendations[map];
+  const plan = recommendationFor(map, selectedCompositionStyle);
+  const config = { map, side: 'attack', agents: plan.picks };
+  const opening = strategyFor(config, [], attackPresetOffset(config, [], selectedPreset));
+  for (const [id, choices, current, onChoose] of [
+    ['composition-styles', compositionStyles, selectedCompositionStyle, key => { selectedCompositionStyle = key; }],
+    ['composition-presets', Object.fromEntries(Object.entries(attackPresets).map(([key, preset]) => [key, preset.label])),
+      selectedPreset, key => { selectedPreset = key; }]
+  ]) {
+    renderChoices(get(id), choices, current, key => {
+      onChoose(key);
+      renderComposition();
+      get(id).querySelector('[aria-pressed="true"]').focus();
+    });
+  }
+  get('opening-call').textContent = opening.call;
+  get('opening-detail').textContent = opening.description;
+  get('opening-starts').replaceChildren(...opening.tasks.map(task => {
+    const item = el('li', '');
+    item.append(el('strong', task.agent), el('span', `${task.label} · ${task.start.label}`));
+    return item;
+  }));
   setBackdrop(get('composition-hero'), map);
   get('composition-context').textContent = rankedMaps.includes(map)
     ? `CLASSÉE · PATCH ${rankedPatch}`
@@ -2601,7 +3134,8 @@ function renderComposition() {
   get('composition-map-name').textContent = map;
   get('composition-focus').textContent = plan.focus;
   get('composition-why').textContent = plan.why;
-  get('composition-swap').textContent = plan.swap;
+  get('composition-swap').hidden = !plan.swap;
+  get('composition-swap').textContent = plan.swap || '';
   get('composition-agents').replaceChildren(...plan.picks.map(agent => {
     const role = agents[agent];
     const card = el('li', '', `composition-agent ${role}`);
@@ -2617,12 +3151,17 @@ function renderComposition() {
     link.rel = 'noopener noreferrer';
     source.replaceChildren(`${agent} sur ${map} · ${winRate} % de victoires · présent dans ${pickRate} % des équipes. `, link);
   } else {
-    source.textContent = 'Repère pour les parties personnalisées et le retour de la carte en rotation.';
+    source.textContent = rankedMaps.includes(map)
+      ? 'Variante recommandée selon les accès de la carte et les rôles à couvrir.'
+      : 'Compo pour les parties personnalisées ou le retour de la carte en rotation.';
   }
 }
 
 compositionSelect.addEventListener('change', renderComposition);
-get('use-composition').addEventListener('click', () => configure(true, compositionSelect.value));
+get('use-composition').addEventListener('click', () => {
+  const map = compositionSelect.value;
+  configure(true, { map, picks: recommendationFor(map, selectedCompositionStyle).picks, preset: selectedPreset });
+});
 const agentOptions = Object.keys(agents).sort((a, b) => a.localeCompare(b));
 const agentFields = Array.from({ length: 5 }, (_, index) => {
   const label = el('label', `Agent ${index + 1}`);
@@ -2633,7 +3172,15 @@ const agentFields = Array.from({ length: 5 }, (_, index) => {
   return select;
 });
 
-function configure(newMatch, recommendedMap) {
+function updateOpeningSummary() {
+  const summary = get('opening-summary');
+  summary.hidden = !pendingPreset || get('side-select').value !== 'attack';
+  summary.textContent = summary.hidden ? '' : `Première manche en attaque · ${attackPresets[pendingPreset].label}`;
+}
+
+get('side-select').addEventListener('change', updateOpeningSummary);
+
+function configure(newMatch, recommendation) {
   creating = newMatch;
   get('dialog-title').textContent = newMatch ? 'Nouveau match' : 'Configuration du match';
   get('save-match').textContent = newMatch ? 'Démarrer le match' : 'Enregistrer';
@@ -2642,9 +3189,11 @@ function configure(newMatch, recommendedMap) {
   get('replace-notice').textContent = newMatch
     ? 'Le nouveau match remplacera le score et l’historique du match actuel.'
     : 'Les manches déjà jouées garderont leurs calls dans l’historique.';
-  get('map-select').value = recommendedMap || state.config.map;
-  get('side-select').value = state.config.side;
-  const picks = recommendedMap ? recommendations[recommendedMap].picks : state.config.agents;
+  pendingPreset = recommendation?.preset || null;
+  get('map-select').value = recommendation?.map || state.config.map;
+  get('side-select').value = pendingPreset ? 'attack' : state.config.side;
+  updateOpeningSummary();
+  const picks = recommendation?.picks || state.config.agents;
   agentFields.forEach((select, index) => { select.value = picks[index]; });
   dialog.showModal();
   get('map-select').focus();
@@ -2667,13 +3216,16 @@ get('match-form').addEventListener('submit', event => {
     get('form-error').textContent = 'Sélectionne un agent différent dans chaque emplacement.';
     return;
   }
+  const config = { map: get('map-select').value, side: get('side-select').value, agents: picks };
+  const history = creating ? [] : state.history;
   state = {
-    config: { map: get('map-select').value, side: get('side-select').value, agents: picks },
-    history: creating ? [] : state.history,
-    offset: 0,
+    config,
+    history,
+    offset: attackPresetOffset(config, history, pendingPreset),
     economy: creating ? 'auto' : state.economy
   };
   activePlayer = 1;
+  mapPhase = 'start';
   save();
   dialog.close();
   if (creating) location.hash = 'match';

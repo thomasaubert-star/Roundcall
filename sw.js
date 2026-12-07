@@ -1,4 +1,4 @@
-const release = '3';
+const release = '4';
 const cacheName = `roundcall-offline-v${release}`;
 const bundled = true;
 if (!bundled) importScripts('game-data.js');
@@ -10,6 +10,7 @@ const icons = [180, 192, 512].map(size => `${iconFolder}icon-${size}.png`);
 const sourceAssets = bundled ? [] : [
   'style.css',
   'game-data.js',
+  'tactical-positions.js',
   'tactics.js',
   'app.js',
   ...Object.values(mapArt).flatMap(({ image, splash }) => [image, splash]),
