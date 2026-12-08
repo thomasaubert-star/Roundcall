@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111217">
-  <meta name="roundcall-release" content="6">
+  <meta name="roundcall-release" content="8">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="manifest.webmanifest">
@@ -14,11 +14,14 @@
   <style>
 :root {
   color-scheme: dark;
-  --bg: #0c1017;
-  --sidebar: #10141d;
-  --panel: #151b26;
-  --inner: #101620;
-  --border: #293345;
+  --bg: #0b1018;
+  --sidebar: #101721;
+  --panel: #141d2a;
+  --inner: #0f1723;
+  --border: #2a384b;
+  --raised: #192536;
+  --panel-radius: 15px;
+  --card-radius: 10px;
   --text: #f1f3f8;
   --muted: #a7b3c5;
   --faint: #8895ab;
@@ -30,7 +33,7 @@
   font: 15px/1.45 Inter, "Segoe UI", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; background: var(--bg); color: var(--text); }
+body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 70% 0, #182739 0, transparent 620px), var(--bg); color: var(--text); }
 [hidden] { display: none !important; }
 button, select { font: inherit; }
 button, select, a { -webkit-tap-highlight-color: transparent; }
@@ -65,14 +68,14 @@ svg { width: 100%; height: 100%; }
 .local-status span { background: var(--green); box-shadow: 0 0 11px #67dcb24d; }
 .local-status.unavailable span { background: var(--red); }
 .shell { margin-left: var(--sidebar-width); }
-.topbar { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 24px; border-bottom: 1px solid var(--border); background: #0e131c; }
+.topbar { height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 24px; border-bottom: 1px solid var(--border); background: #101721; }
 .breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 10px; letter-spacing: 1px; color: var(--faint); font-weight: 750; }
 .breadcrumb > i:first-child { color: var(--orange); width: 15px; height: 15px; }
 .breadcrumb > i:nth-of-type(2) { width: 11px; height: 11px; }
 .breadcrumb strong { font-size: 12px; color: #dce5f2; letter-spacing: 0; }
-.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; border: 1px solid transparent; border-radius: 8px; font-size: 12px; font-weight: 700; padding: 0 11px; background: transparent; white-space: nowrap; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; border: 1px solid transparent; border-radius: var(--card-radius); font-size: 12px; font-weight: 700; padding: 0 11px; background: transparent; white-space: nowrap; }
 .button i { width: 15px; height: 15px; }
-.secondary { background: #1d2737; border-color: #39475d; }
+.secondary { background: var(--raised); border-color: #374960; }
 .secondary:hover:not(:disabled), .icon-button:hover { background: #283650; border-color: #51637c; }
 #quick-call[aria-pressed="true"] { border-color: #78e8d174; color: var(--teal); background: #12362f; }
 .strategy.quick-mode .strategy-heading p { color: #d3f8f0; font-size: 13px; font-weight: 700; }
@@ -90,7 +93,7 @@ main { width: 100%; max-width: 1540px; margin: auto; padding: 22px 24px 28px; }
 .hero, .composition-hero { position: relative; isolation: isolate; overflow: hidden; background: #1e2739; }
 .hero::before, .composition-hero::before { content: ""; z-index: -2; position: absolute; inset: 0; background: var(--map-backdrop) center 51% / cover no-repeat; }
 .hero::after, .composition-hero::after { content: ""; z-index: -1; position: absolute; inset: 0; background: linear-gradient(90deg, #0d1421f7 0%, #111a2ad8 26%, #1422384d 68%, #090f194f 100%), linear-gradient(0deg,#0e1321b0,transparent 70%); }
-.hero { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 149px; padding: 16px 22px; border: 1px solid #435069; border-radius: 13px; }
+.hero { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 157px; padding: 18px 22px; border: 1px solid #465972; border-radius: var(--panel-radius); }
 .hero-eyebrow { display: flex; gap: 7px; align-items: center; color: #ffc0ab; font-size: 9px; font-weight: 850; letter-spacing: 1.5px; }
 .orange-dot { background: var(--orange); box-shadow: 0 0 10px #ff865f80; }
 .hero h1 { font-size: clamp(35px, 4.7vw, 61px); font-weight: 850; letter-spacing: -.065em; line-height: .96; margin: 6px 0 9px; }
@@ -102,12 +105,12 @@ main { width: 100%; max-width: 1540px; margin: auto; padding: 22px 24px 28px; }
 .hero-actions { display: grid; justify-items: end; gap: 6px; }
 .hero-settings { min-height: 29px; font-size: 10px; padding-inline: 8px; background: #121b2bd9; }
 .hero-settings i { width: 13px; height: 13px; }
-.scoreboard { padding: 6px 10px; min-width: 158px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 9px; align-items: center; background: #0e1726df; border: 1px solid #c0d5f251; border-radius: 9px; text-align: center; box-shadow: 0 8px 26px #050a1054; }
+.scoreboard { padding: 6px 10px; min-width: 158px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 9px; align-items: center; background: #101a2aeb; border: 1px solid #a9c5e14f; border-radius: var(--card-radius); text-align: center; box-shadow: 0 8px 26px #050a1054; }
 .scoreboard small { color: #c3ccda; font-size: 8px; letter-spacing: .65px; font-weight: 850; }
 .scoreboard strong { display: block; font-size: 29px; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .scoreboard div:first-child strong { color: var(--teal); }
 .scoreboard b { color: #899bb1; font-size: 18px; padding-top: 4px; }
-.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--panel-radius); min-width: 0; }
 .heading-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .heading-group h2, .heading-group h3 { font-size: 15px; letter-spacing: -.18px; line-height: 1.16; }
 .heading-icon { width: 30px; height: 30px; border-radius: 7px; }
@@ -115,7 +118,7 @@ main { width: 100%; max-width: 1540px; margin: auto; padding: 22px 24px 28px; }
 .heading-icon.orange { color: #ff9d7c; background: #ff865f1a; }
 .heading-icon.map-icon { color: var(--teal); background: #78e8d11c; }
 .heading-icon.neutral { background: #242f41; color: #c2ccdb; }
-.result { display: flex; align-items: center; gap: 12px; padding: 9px 13px; margin: 11px 0 15px; }
+.result { display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin: 12px 0 16px; }
 .result-copy { margin-right: auto; }
 .result-copy h2 { font-size: 13px; line-height: 1.2; }
 .result-copy p { margin-top: 2px; color: var(--muted); font-size: 11px; }
@@ -127,7 +130,7 @@ main { width: 100%; max-width: 1540px; margin: auto; padding: 22px 24px 28px; }
 .loss { background: #ff809014; border-color: #ff80904f; color: var(--red); }
 .loss:hover:not(:disabled) { background: #ff809032; }
 .strategy { overflow: hidden; }
-.strategy-header { display: flex; align-items: center; gap: 10px 16px; justify-content: space-between; padding: 14px 15px; border-bottom: 1px solid var(--border); }
+.strategy-header { display: flex; align-items: center; gap: 12px 18px; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--border); background: linear-gradient(110deg, #1d2c3d, var(--panel) 70%); }
 .strategy-heading { max-width: 760px; }
 .tags { display: flex; gap: 5px; flex-wrap: wrap; }
 .tag { display: inline-flex; align-items: center; color: #ffb096; background: #ff865f18; border: 1px solid #ff865f3d; border-radius: 5px; min-height: 19px; padding: 1px 5px; letter-spacing: .5px; font-size: 9px; font-weight: 850; text-transform: uppercase; }
@@ -137,16 +140,18 @@ main { width: 100%; max-width: 1540px; margin: auto; padding: 22px 24px 28px; }
 .strategy-heading p { color: var(--muted); font-size: 12px; margin-top: 5px; }
 .strategy-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; flex-shrink: 0; }
 select { min-height: 36px; border-radius: 7px; border: 1px solid #39475d; background: #1b2536; color: var(--text); padding: 0 8px; font-size: 12px; font-weight: 650; }
-.tactical-layout { display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(288px, .87fr); gap: 12px; align-items: start; padding: 12px; }
-.tactical-board, .missions { min-width: 0; background: var(--inner); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; }
-.board-title, .missions-title { display: flex; align-items: center; justify-content: space-between; gap: 7px; padding: 9px 10px; min-height: 49px; border-bottom: 1px solid var(--border); }
+.tactical-layout { display: grid; grid-template-columns: minmax(0, 1.34fr) minmax(288px, .87fr); gap: 14px; align-items: start; padding: 14px; }
+.tactical-board, .missions { min-width: 0; background: var(--inner); border: 1px solid var(--border); border-radius: var(--card-radius); overflow: hidden; }
+.board-title, .missions-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 12px; min-height: 51px; border-bottom: 1px solid var(--border); }
 .board-title h3, .missions-title h3 { font-size: 13px; }
 .board-title .heading-group div > span, .missions-title > span { color: var(--muted); font-size: 10px; line-height: 1.2; }
 .missions-title > span { border: 1px solid #3a4860; background: #1c2739; border-radius: 5px; padding: 4px 6px; font-weight: 700; white-space: nowrap; }
-.map-stage { position: relative; isolation: isolate; aspect-ratio: 1; width: 100%; max-width: 590px; margin-inline: auto; background-color: #0c131d; background-image: linear-gradient(#70a8bb17 1px, transparent 1px), linear-gradient(90deg, #70a8bb17 1px, transparent 1px), radial-gradient(ellipse at center, #172c3c, transparent 70%); background-size: 24px 24px, 24px 24px, 100% 100%; }
-.tactical-board { background-color: #0c131d; }
-.board-title, .missions-title { background: #131b29; }
+.map-stage { position: relative; isolation: isolate; aspect-ratio: 1; width: 100%; max-width: 590px; margin-inline: auto; background-color: #0b141f; background-image: linear-gradient(#88bcc612 1px, transparent 1px), linear-gradient(90deg, #88bcc612 1px, transparent 1px), radial-gradient(ellipse at center, #1c3443, transparent 78%); background-size: 24px 24px, 24px 24px, 100% 100%; }
+.tactical-board { background-color: #0b141f; }
+.board-title, .missions-title { background: var(--raised); }
 .minimap { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; filter: grayscale(.85) sepia(.48) hue-rotate(134deg) brightness(.77) contrast(1.13) saturate(1.2); opacity: .75; pointer-events: none; }
+.spawn-marker { position: absolute; transform: translate(-50%, calc(-100% - 5px)); padding: 1px 5px; border: 1px solid #6b8196; border-radius: 4px; background: #101b2af5; color: #d3e2f1; font-size: 9px; font-weight: 750; white-space: nowrap; pointer-events: none; }
+.spawn-marker::after { content: ""; position: absolute; top: calc(100% + 3px); left: 50%; width: 5px; height: 5px; transform: translateX(-50%); border-radius: 50%; background: #d3e2f1; }
 .site-label { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; height: clamp(18px, 3vw, 29px); aspect-ratio: 1; border: 1px solid #c2d7ee86; border-radius: 5px; background: #0a1a2ed9; font-size: 11px; font-weight: 850; color: #edfafc; box-shadow: 0 0 0 3px #142c4077; }
 .site-label.priority { border-color: var(--teal); background: #15433f; box-shadow: 0 0 0 4px #72e8d33d, 0 0 12px #63e3cc50; }
 .duelist { --role-color: #ff9a82; --role-bg: #462e35; }
@@ -155,22 +160,26 @@ select { min-height: 36px; border-radius: 7px; border: 1px solid #39475d; backgr
 .sentinel { --role-color: #80ebc7; --role-bg: #23463f; }
 .unassigned { --role-color: #c0cadb; --role-bg: #324052; }
 .pin-leader { position: absolute; transform-origin: left center; height: 0; border-top: 1px dashed #d1e8f39c; pointer-events: none; }
-.map-pin { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: grid; place-items: center; width: clamp(29px, 4vw, 48px); aspect-ratio: 1; padding: 0; border-radius: 50%; border: 2px solid var(--role-color); background: var(--role-bg); color: var(--role-color); box-shadow: 0 0 0 2px #09111ce6, 0 2px 6px #000b; }
-.map-pin:hover, .map-pin.selected { z-index: 3; box-shadow: 0 0 0 3px #101922, 0 0 0 5px #f4fbff, 0 4px 14px #000c; }
+.map-pin { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: grid; place-items: center; width: clamp(22px, 2.4vw, 30px); aspect-ratio: 1; padding: 0; border-radius: 50%; border: 1.5px solid var(--role-color); background: var(--role-bg); color: var(--role-color); box-shadow: 0 0 0 1px #0b141f, 0 2px 6px #000b; }
+/* Extend the touch area without covering more of the map with the portrait. */
+@media (any-pointer: coarse) {
+  .map-pin::before { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; }
+}
+.map-pin:hover, .map-pin.selected { z-index: 3; box-shadow: 0 0 0 2px #0b141f, 0 0 0 3px #effaff, 0 2px 7px #000b; }
 .pin-portrait { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 span.pin-portrait { width: 55%; height: 55%; }
-.pin-number { position: absolute; left: -4px; bottom: -3px; display: grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; background: #101824; border: 1px solid currentColor; font-size: 8px; line-height: 1; font-weight: 850; }
+.pin-number { position: absolute; left: -4px; bottom: -3px; display: grid; place-items: center; width: 12px; height: 12px; border-radius: 50%; background: #101824; border: 1px solid currentColor; font-size: 8px; line-height: 1; font-weight: 850; }
 .board-legend { display: flex; flex-wrap: wrap; gap: 11px; border-top: 1px solid var(--border); padding: 6px 9px; color: var(--muted); font-size: 10px; }
 .board-legend span { display: flex; align-items: center; gap: 5px; }
 .board-legend i, .board-legend b { width: 8px; height: 8px; background: var(--orange); border-radius: 50%; }
 .board-legend b { background: var(--teal); border-radius: 2px; }
-.map-brief { padding: 8px 10px 9px; border-top: 1px solid var(--border); background: #182334; }
+.map-brief { padding: 9px 12px 10px; border-top: 1px solid var(--border); background: var(--raised); }
 .map-brief strong { color: #e1faf5; font-size: 11px; }
 .map-brief p { margin-top: 2px; color: #b7c5d8; font-size: 11px; min-height: 2.9em; }
-.player-plans { display: grid; gap: 6px; padding: 8px; }
-.player-plan { border: 1px solid #2d394e; border-radius: 7px; overflow: hidden; background: #172131; }
-.player-plan:has(.selected) { border-color: #8ab3bf; background: #1b2b3c; }
-.player-title { display: flex; align-items: center; gap: 8px; color: var(--text); min-width: 0; width: 100%; min-height: 42px; padding: 5px 7px; background: transparent; border: 0; text-align: left; }
+.player-plans { display: grid; gap: 7px; padding: 9px; }
+.player-plan { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--panel); }
+.player-plan:has(.selected) { border-color: #63978f; background: #1b303a; }
+.player-title { display: flex; align-items: center; gap: 8px; color: var(--text); min-width: 0; width: 100%; min-height: 44px; padding: 5px 8px; background: transparent; border: 0; text-align: left; }
 .player-title:hover { background: #ffffff08; }
 .player-portrait { width: 33px; height: 33px; flex: none; border-radius: 6px; background: var(--role-bg); color: var(--role-color); border: 1px solid color-mix(in srgb, var(--role-color) 45%, transparent); object-fit: cover; }
 span.player-portrait { padding: 6px; }
@@ -204,7 +213,7 @@ span.player-portrait { padding: 6px; }
 .composition-explanation h3 { font-size: 16px; margin-bottom: 5px; }
 .composition-explanation p { color: var(--muted); font-size: 13px; max-width: 730px; }
 #composition-agents { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; list-style: none; padding: 0; margin: 12px 0; }
-.composition-agent { display: grid; justify-items: center; min-width: 0; border: 1px solid #32425a; border-top-color: var(--role-color); border-radius: 8px; background: radial-gradient(ellipse at top, var(--role-bg), #121a27 76%); padding: 8px 4px; text-align: center; overflow: hidden; }
+.composition-agent { display: grid; justify-items: center; min-width: 0; border: 1px solid #32425a; border-top-color: var(--role-color); border-radius: var(--card-radius); background: radial-gradient(ellipse at top, var(--role-bg), var(--inner) 76%); padding: 8px 4px; text-align: center; overflow: hidden; }
 .composition-portrait { display: block; height: auto; width: min(100%, 112px); aspect-ratio: 1; object-fit: cover; }
 .composition-agent strong { margin-top: 3px; font-size: 14px; overflow-wrap: anywhere; }
 .composition-agent small { color: var(--role-color); font-size: 10px; overflow-wrap: anywhere; }
@@ -256,12 +265,12 @@ legend { margin-bottom: 6px; padding: 0; }
   .topbar { height: 45px; padding-inline: 10px; }
   .topbar .button { min-height: 32px; }
   main { padding: 10px 9px 22px; }
-  .hero { border-radius: 10px; min-height: 126px; padding: 10px 11px; gap: 9px; }
+  .hero { min-height: 126px; padding: 12px 13px; gap: 9px; }
   .hero h1 { font-size: clamp(32px, 7.7vw, 44px); }
   .scoreboard { min-width: auto; padding: 6px 7px; gap: 6px; }
   .scoreboard small { font-size: 7px; letter-spacing: .25px; }
   .scoreboard strong { font-size: 24px; }
-  .strategy-header { padding: 9px 8px; flex-wrap: wrap; }
+  .strategy-header { padding: 12px 11px; flex-wrap: wrap; }
   .strategy-controls { justify-content: flex-start; }
   .result { margin-block: 8px; padding: 6px 7px; gap: 6px; }
   .result-copy p { display: none; }
@@ -270,13 +279,13 @@ legend { margin-bottom: 6px; padding: 0; }
   .result-button i { width: 12px; height: 12px; }
   #undo span { display: none; }
   #undo { min-width: 24px; }
-  .tactical-layout { padding: 7px; gap: 8px; }
+  .tactical-layout { grid-template-columns: minmax(0, 1fr); padding: 8px; gap: 10px; }
   .player-plan p { font-size: 12px; }
 }
 @media (max-width: 560px) {
-  .tactical-layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; overflow: visible; }
+  .nav-link { min-height: 36px; justify-content: center; }
   .map-stage { max-width: none; }
-  .map-pin { width: 33px; }
   .heading-group h2 { font-size: 13px; }
   .composition-picker, .composition-body { padding-inline: 9px; }
   .composition-hero { min-height: 143px; padding: 10px; }
@@ -295,7 +304,7 @@ legend { margin-bottom: 6px; padding: 0; }
   .hero-meta { gap: 4px; }
 }
 .phase-bar, .choice-bar { display: flex; flex-wrap: wrap; gap: 5px; }
-.phase-bar { padding: 6px 8px; border-bottom: 1px solid var(--border); background: #101926; }
+.phase-bar { padding: 7px 9px; border-bottom: 1px solid var(--border); background: var(--inner); }
 .phase-bar .button, .choice-item { min-height: 31px; border-color: #3a4b63; color: var(--muted); padding-inline: 8px; }
 .phase-bar .button[aria-pressed="true"], .choice-item[aria-pressed="true"] { border-color: #78e8d16f; background: #204840; color: #b6f9ea; }
 .phase-note { padding: 7px 9px; color: var(--muted); font-size: 11px; border-top: 1px solid var(--border); }
@@ -322,7 +331,9 @@ legend { margin-bottom: 6px; padding: 0; }
   .phase-bar .button, .choice-item { font-size: 10.5px; padding-inline: 6px; }
   .gear-pin { min-width: 29px; }
 }
+.coach-live, .coach-tools { background: #111a27; }
 .coach-live { border-bottom: 1px solid var(--border); }
+.coach-details > summary:hover { background: var(--raised); }
 .coach-plan-selector { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; padding: 9px 11px 6px; }
 .coach-plan-selector .button { min-width: 0; min-height: 42px; justify-content: flex-start; text-align: left; white-space: normal; }
 .coach-plan-selector .button span { display: grid; place-items: center; flex: 0 0 19px; height: 19px; border-radius: 5px; background: #2b3a51; color: var(--muted); font-weight: 850; }
@@ -399,6 +410,26 @@ legend { margin-bottom: 6px; padding: 0; }
 
 .attack-suggestion { display: flex; flex-wrap: wrap; gap: 3px 7px; padding: 8px 11px 2px; font-size: 11px; color: var(--muted); }
 .attack-suggestion strong { color: var(--teal); }
+
+.board-actions { display: flex; align-items: center; gap: 6px; }
+.route-steps { background: var(--raised); }
+.route-leg { position: absolute; transform-origin: left center; border-top: 2px dashed var(--role-color); opacity: .48; pointer-events: none; }
+.route-leg::after { content: ""; position: absolute; right: 0; top: -4px; width: 5px; height: 5px; border: solid var(--role-color); border-width: 2px 2px 0 0; transform: rotate(45deg); }
+.route-leg.selected { z-index: 1; opacity: 1; }
+.personal-plan { margin: 9px 9px 0; padding: 10px; border: 1px solid #47716d; border-radius: var(--card-radius); background: linear-gradient(135deg, #1a3039, var(--panel)); }
+.personal-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.personal-header label { font-size: 13px; font-weight: 800; }
+.personal-header select { max-width: 65%; }
+#personal-mission { color: var(--muted); font-size: 12px; margin-top: 7px; }
+.personal-role { color: var(--teal); }
+.personal-plan dl { margin: 5px 0 8px; display: grid; gap: 3px; }
+.personal-plan dt { color: var(--text); font-weight: 700; }
+.personal-plan dd { margin: 0 0 3px; }
+.share-body { display: grid; gap: 8px; padding: 0 10px 10px; }
+#share-status { margin: 0; color: var(--muted); font-size: 12px; }
+#share-status:empty { display: none; }
+#share-preview { display: block; width: 100%; max-height: 65dvh; object-fit: contain; background: var(--inner); border-radius: var(--card-radius); }
+.share-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
 
 </style>
 </head>
@@ -489,6 +520,47 @@ legend { margin-bottom: 6px; padding: 0; }
               <p id="plan-switch-cue"></p>
             </div>
             <p class="coach-read" id="coach-read" hidden></p>
+          </div>
+          <div class="tactical-layout" id="tactical-layout">
+            <div class="tactical-board">
+              <div class="board-title">
+                <div class="heading-group"><span class="heading-icon map-icon" data-icon="crosshair"></span><div><h3>Carte tactique</h3><span id="board-map-name"></span></div></div>
+                <div class="board-actions"><button class="button secondary" id="open-share" type="button">Partager</button>
+                <button class="button icon-button" id="expand-map" aria-label="Agrandir la carte" title="Agrandir la carte"><i data-icon="maximize"></i></button></div>
+              </div>
+              <div class="phase-bar" role="group" aria-label="Vue de la carte">
+                <button type="button" class="button" data-map-phase="start" aria-pressed="true">Avant l’ouverture</button>
+                <button type="button" class="button" data-map-phase="contact" aria-pressed="false">Après l’ouverture</button>
+                <button type="button" class="button" data-map-phase="gear" aria-pressed="false">Utilitaires</button>
+                <button type="button" class="button" data-map-phase="routes" aria-pressed="false">Trajets</button>
+                <button type="button" class="button" data-map-phase="postplant" aria-pressed="false" hidden>Post-plant</button>
+                <button type="button" class="button" data-map-phase="retake" aria-pressed="false" hidden>Reprise</button>
+              </div>
+              <div class="phase-bar route-steps" role="group" aria-label="Étapes du trajet" hidden>
+                <button type="button" class="button" data-route-step="0">Départ</button>
+                <button type="button" class="button" data-route-step="1">Premier contact</button>
+                <button type="button" class="button" data-route-step="2">Au signal</button>
+              </div>
+              <div id="board" class="map-stage" aria-label="Positions proposées sur la carte"></div>
+              <p class="phase-note" id="board-phase-note"></p>
+              <div class="equipment-list" id="board-equipment-list" hidden></div>
+              <div class="map-brief" id="map-brief" aria-live="polite"></div>
+            </div>
+            <div class="missions">
+              <div class="missions-title"><div class="heading-group"><span class="heading-icon orange" data-icon="users"></span><h3>Plan par joueur</h3></div><span id="agent-count"></span></div>
+              <section class="personal-plan" aria-labelledby="personal-title">
+                <div class="personal-header">
+                  <label id="personal-title" for="personal-agent">Mon agent</label>
+                  <select id="personal-agent"></select>
+                </div>
+                <div id="personal-mission" aria-live="polite"></div>
+                <button class="button secondary" id="show-my-route" type="button" hidden>Voir mon trajet</button>
+              </section>
+              <div id="player-plans" class="player-plans"></div>
+              <p id="strategy-finish" class="strategy-finish"></p>
+            </div>
+          </div>
+          <div id="coach-tools" class="coach-tools">
             <details class="coach-details">
               <summary>Briefing <span>Observations, duo, achat et ultimes</span></summary>
               <div class="coach-detail-body coach-grid">
@@ -559,30 +631,6 @@ legend { margin-bottom: 6px; padding: 0; }
               <button class="button secondary" id="open-match-setups" type="button">Setups</button>
               <span id="copy-status" role="status"></span>
               <textarea id="copy-manual" class="coach-text coach-wide" aria-label="Call à copier" readonly hidden></textarea>
-            </div>
-          </div>
-          <div class="tactical-layout" id="tactical-layout">
-            <div class="tactical-board">
-              <div class="board-title">
-                <div class="heading-group"><span class="heading-icon map-icon" data-icon="crosshair"></span><div><h3>Carte tactique</h3><span id="board-map-name"></span></div></div>
-                <button class="button icon-button" id="expand-map" aria-label="Agrandir la carte" title="Agrandir la carte"><i data-icon="maximize"></i></button>
-              </div>
-              <div class="phase-bar" role="group" aria-label="Vue de la carte">
-                <button type="button" class="button" data-map-phase="start" aria-pressed="true">Avant l’ouverture</button>
-                <button type="button" class="button" data-map-phase="contact" aria-pressed="false">Après l’ouverture</button>
-                <button type="button" class="button" data-map-phase="gear" aria-pressed="false">Utilitaires</button>
-                <button type="button" class="button" data-map-phase="postplant" aria-pressed="false" hidden>Post-plant</button>
-                <button type="button" class="button" data-map-phase="retake" aria-pressed="false" hidden>Reprise</button>
-              </div>
-              <div id="board" class="map-stage" aria-label="Positions proposées sur la carte"></div>
-              <p class="phase-note" id="board-phase-note"></p>
-              <div class="equipment-list" id="board-equipment-list" hidden></div>
-              <div class="map-brief" id="map-brief" aria-live="polite"></div>
-            </div>
-            <div class="missions">
-              <div class="missions-title"><div class="heading-group"><span class="heading-icon orange" data-icon="users"></span><h3>Plan par joueur</h3></div><span id="agent-count"></span></div>
-              <div id="player-plans" class="player-plans"></div>
-              <p id="strategy-finish" class="strategy-finish"></p>
             </div>
           </div>
         </section>
@@ -720,14 +768,34 @@ legend { margin-bottom: 6px; padding: 0; }
       <button type="button" class="button" data-map-phase="start" aria-pressed="true">Avant l’ouverture</button>
       <button type="button" class="button" data-map-phase="contact" aria-pressed="false">Après l’ouverture</button>
       <button type="button" class="button" data-map-phase="gear" aria-pressed="false">Utilitaires</button>
+                <button type="button" class="button" data-map-phase="routes" aria-pressed="false">Trajets</button>
       <button type="button" class="button" data-map-phase="postplant" aria-pressed="false" hidden>Post-plant</button>
       <button type="button" class="button" data-map-phase="retake" aria-pressed="false" hidden>Reprise</button>
+    </div>
+    <div class="phase-bar route-steps" role="group" aria-label="Étapes du trajet agrandi" hidden>
+      <button type="button" class="button" data-route-step="0">Départ</button>
+      <button type="button" class="button" data-route-step="1">Premier contact</button>
+      <button type="button" class="button" data-route-step="2">Au signal</button>
     </div>
     <div class="map-viewport" id="map-viewport">
       <div id="expanded-board" class="map-stage" aria-label="Positions proposées sur la carte agrandie"></div>
     </div>
     <p class="phase-note" id="expanded-phase-note"></p>
     <div class="map-brief" id="expanded-brief" aria-live="polite"></div>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div class="map-dialog-top">
+      <h2 id="share-title">Partager le plan</h2>
+      <button class="button icon-button" id="close-share" type="button" aria-label="Fermer le partage"><i data-icon="close"></i></button>
+    </div>
+    <div class="share-body">
+      <p id="share-status" role="status"></p>
+      <img id="share-preview" alt="Carte et missions du plan à partager" hidden>
+      <div class="share-actions">
+        <button class="button primary" id="share-image" type="button" hidden>Partager l’image</button>
+        <a class="button secondary" id="download-image" hidden>Télécharger le PNG</a>
+      </div>
+    </div>
   </dialog>
   <div id="announcement" class="sr-only" aria-live="polite"></div>
 
@@ -2431,7 +2499,7 @@ function postPlant(mapName, site, mode, base) {
     const [label, position, action] = roles[index];
     return { ...bySlot[key], label, position, action };
   }).sort((a, b) => a.number - b.number);
-  return { tasks, gear: [], site, finish: `Pose ${plantChoices[mode].toLowerCase()} sur ${site}. Le duo se couvre entre ${pair.join(' et ')} après avoir vérifié ses lignes en jeu.` };
+  return { tasks, gear: [], site, side: base.side, finish: `Pose ${plantChoices[mode].toLowerCase()} sur ${site}. Le duo se couvre entre ${pair.join(' et ')} après avoir vérifié ses lignes en jeu.` };
 }
 
 function matchRounds(match) {
@@ -3228,18 +3296,48 @@ function place(element, x, y) {
   element.style.top = `${y}%`;
 }
 
-function renderMap(container, map, plan) {
-  const { image, points } = mapArt[map];
+function mapOrientation(map, side) {
+  const spawn = mapArt[map].points[side === 'attack' ? 'Attacker Side Spawn' : 'Defender Side Spawn'];
+  const [offsetX, offsetY] = spawn.map(value => value - 50);
+  const turns = Math.abs(offsetX) > Math.abs(offsetY)
+    ? (offsetX > 0 ? 1 : 3)
+    : (offsetY < 0 ? 2 : 0);
+  const rotate = (point, quarterTurns) => {
+    const [x, y] = point;
+    return [[x, y], [100 - y, x], [100 - x, 100 - y], [y, 100 - x]][quarterTurns];
+  };
+  return {
+    degrees: turns * 90,
+    spawn: rotate(spawn, turns),
+    toView: point => rotate(point, turns),
+    fromView: point => rotate(point, (4 - turns) % 4)
+  };
+}
+
+function mapView(map, side) {
+  const orientation = mapOrientation(map, side);
   const base = el('img', '', 'minimap');
-  base.src = image;
-  base.alt = `Plan de ${map} vu de dessus`;
+  base.src = mapArt[map].image;
+  base.alt = `Plan de ${map}, spawn allié orienté vers le bas`;
   base.draggable = false;
-  const anchors = plan.tasks.map(task => ['contact', 'postplant'].includes(mapPhase) ? points[task.position] : task.start.point);
+  base.style.transform = `rotate(${orientation.degrees}deg)`;
+  const spawnMarker = el('span', 'Spawn allié', 'spawn-marker');
+  place(spawnMarker, ...orientation.spawn);
+  return { base, spawnMarker, toView: orientation.toView };
+}
+
+function renderMap(container, map, plan) {
+  const { points } = mapArt[map];
+  const { base, spawnMarker, toView } = mapView(map, plan.side);
+  const routes = mapPhase === 'routes' ? plan.tasks.map(task => strategyRoute(map, plan, task)) : null;
+  const anchors = plan.tasks.map((task, index) => toView(routes ? routes[index][routeStep].point :
+    ['contact', 'postplant'].includes(mapPhase) ? points[task.position] : task.start.point
+  ));
   const displayPoint = pinPositions(anchors);
   const items = Object.keys(maps[map]).filter(key => /^[A-C]$/.test(key)).map(site => {
     const label = el('span', site, 'site-label');
     label.classList.toggle('priority', site === plan.site);
-    const [x, y] = points[maps[map][site].anchor];
+    const [x, y] = toView(points[maps[map][site].anchor]);
     const positions = [[x, y], [x + 8, y], [x - 8, y], [x, y + 8], [x, y - 8]];
     const clear = positions.find(([px, py]) => px > 4 && px < 96 && py > 4 && py < 96 &&
       displayPoint.every(([dx, dy]) => Math.hypot(px - dx, py - dy) >= 7));
@@ -3264,7 +3362,8 @@ function renderMap(container, map, plan) {
     const pin = el('button', '', `map-pin ${task.role || 'unassigned'}`);
     pin.type = 'button';
     pin.dataset.player = task.number;
-    const location = ['contact', 'postplant'].includes(mapPhase) ? task.position : task.start.label;
+    const location = routes ? routes[index][routeStep].label
+      : ['contact', 'postplant'].includes(mapPhase) ? task.position : task.start.label;
     pin.setAttribute('aria-label', `${playerName(task)} · ${location}`);
     pin.title = `${playerName(task)} · ${location}`;
     pin.classList.toggle('dimmed', mapPhase === 'gear' && !plan.gear.some(item => item.number === task.number));
@@ -3274,11 +3373,12 @@ function renderMap(container, map, plan) {
     items.push(pin);
   }
   if (mapPhase === 'gear') {
-    const gearPositions = pinPositions(plan.gear.map(item => item.point));
+    const gearAnchors = plan.gear.map(item => toView(item.point));
+    const gearPositions = pinPositions(gearAnchors);
     const occupied = [...displayPoint];
     plan.gear.forEach((item, index) => {
       const [x, y] = gearPositions[index];
-      const [anchorX, anchorY] = item.point;
+      const [anchorX, anchorY] = gearAnchors[index];
       const candidates = [[x, y], [x + 8, y], [x - 8, y], [x, y + 8], [x, y - 8],
         [x + 8, y + 8], [x - 8, y + 8], [x + 8, y - 8], [x - 8, y - 8]];
       const [screenX, screenY] = candidates.find(([cx, cy]) => cx >= 5 && cx <= 95 && cy >= 5 && cy <= 95 &&
@@ -3295,7 +3395,9 @@ function renderMap(container, map, plan) {
       items.push(line, anchor, button);
     });
   }
-  container.replaceChildren(base, ...items);
+  const legs = routes ? routes.flatMap((steps, index) =>
+    renderRouteLeg(steps, plan.tasks[index], toView)) : [];
+  container.replaceChildren(base, ...legs, spawnMarker, ...items);
 }
 
 function equipmentButton(item, index, className) {
@@ -3333,6 +3435,9 @@ function renderSelection() {
     element.classList.toggle('selected', selected);
     element.setAttribute('aria-pressed', selected);
   }
+  for (const leg of document.querySelectorAll('[data-route-player]')) {
+    leg.classList.toggle('selected', Number(leg.dataset.routePlayer) === activePlayer);
+  }
   const task = (mapPhase === 'postplant' ? postPlantView(currentPlan) : currentPlan).tasks.find(player => player.number === activePlayer);
   const gear = selectedGear === null ? null : currentPlan.gear[selectedGear];
   const details = [];
@@ -3347,6 +3452,9 @@ function renderSelection() {
   } else if (mapPhase === 'gear') {
     details.push('Utilitaires à placer',
       currentPlan.gear.length ? 'Sélectionne un repère numéroté sur la carte pour voir la consigne.' : 'Cette compo ne comprend pas de contrôleur ou de sentinelle avec des repères de placement.');
+  } else if (task && mapPhase === 'routes') {
+    const step = strategyRoute(state.config.map, currentPlan, task)[routeStep];
+    details.push(`${playerName(task)} · ${step.label}`, step.instruction);
   } else if (task) {
     details.push(...(mapPhase === 'start'
       ? [`${playerName(task)} · ${task.start.label}`, task.label === 'Lurk'
@@ -3374,7 +3482,12 @@ function renderBoards(map, plan) {
     button.setAttribute('aria-pressed', phase === mapPhase);
     if (phase === 'postplant' || phase === 'retake') button.hidden = !situationViewed.has(phase);
   }
-  const note = mapPhase === 'postplant' ? postPlantView(plan).finish : phaseDetails[mapPhase];
+  for (const group of document.querySelectorAll('.route-steps')) group.hidden = mapPhase !== 'routes';
+  for (const button of document.querySelectorAll('[data-route-step]')) {
+    button.setAttribute('aria-pressed', Number(button.dataset.routeStep) === routeStep);
+  }
+  const note = mapPhase === 'postplant' ? postPlantView(plan).finish
+    : mapPhase === 'routes' ? routeNotes[routeStep] : phaseDetails[mapPhase];
   for (const id of ['board-phase-note', 'expanded-phase-note']) get(id).textContent = note;
   const list = get('board-equipment-list');
   list.hidden = mapPhase !== 'gear' || !plan.gear.length;
@@ -3386,6 +3499,7 @@ function renderBoards(map, plan) {
 
 for (const button of document.querySelectorAll('[data-map-phase]')) {
   button.addEventListener('click', () => {
+    if (mapPhase !== 'routes' && button.dataset.mapPhase === 'routes') routeStep = 0;
     mapPhase = button.dataset.mapPhase;
     selectedGear = null;
     renderBoards(state.config.map, currentPlan);
@@ -3750,6 +3864,257 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+const routeNotes = [
+  'Place-toi côté allié de la barrière indiquée. Touche un portrait pour lire sa consigne.',
+  'Les pointillés relient les repères. Consulte les passages de la carte pour choisir ton chemin.',
+  'Ce déplacement dépend du signal de ton équipe. Touche un portrait pour savoir quand bouger.'
+];
+let routeStep = 0;
+
+function strategyRoute(mapName, plan, task) {
+  const map = maps[mapName];
+  const points = mapArt[mapName].points;
+  const site = map[plan.site];
+  const start = { ...task.start, instruction: 'Attends l’ouverture du côté allié de cette barrière.' };
+  const contact = { label: task.position, point: points[task.position], instruction: task.action };
+  let after = { ...contact };
+  if (plan.type === 'Fake') {
+    const decoy = ['Leurre', 'Info du leurre'].includes(task.label);
+    after = decoy
+      ? { label: site.staging, point: points[site.staging], instruction: 'Annonce la réaction adverse. Replie-toi à couvert et rejoins le groupe seulement quand il confirme la bascule.' }
+      : { label: site.entry, point: points[site.entry], instruction: 'Attends la réaction annoncée par le leurre. Si la rotation est confirmée, avance avec le groupe qui garde le spike.' };
+  } else if (plan.type === 'Default') {
+    after = { label: `${site.staging} si le site ${plan.site} est annoncé`, point: points[site.staging],
+      instruction: 'Garde ta zone jusqu’à la première info. Regroupe-toi seulement sur le site annoncé, avec un binôme et le spike couvert.' };
+  } else if (plan.type === 'Lurk' && task.label === 'Lurk') {
+    after.instruction = 'Attends le premier contact des quatre alliés. Avance si le passage est libre et annonce la rotation. Si le contact n’arrive pas, couvre le retour.';
+  } else if (plan.side === 'attack') {
+    after.instruction = plan.type === 'Lurk'
+      ? 'Avance avec le groupe qui garde le spike à l’annonce du premier contact. Le joueur décalé garde son angle.'
+      : plan.description;
+  } else {
+    after.instruction = 'Tiens ton angle. Si le spike est confirmé ailleurs, annonce ta rotation et quitte ta zone seulement sur le call de l’équipe.';
+  }
+  return [start, contact, after];
+}
+
+function renderRouteLeg(steps, task, toView) {
+  if (!routeStep) return [];
+  const [x, y] = toView(steps[routeStep - 1].point);
+  const [endX, endY] = toView(steps[routeStep].point);
+  const distance = Math.hypot(endX - x, endY - y);
+  if (distance < 1) return [];
+  const leg = el('span', '', `route-leg ${task.role || 'unassigned'}`);
+  leg.dataset.routePlayer = task.number;
+  leg.setAttribute('aria-hidden', 'true');
+  place(leg, x, y);
+  leg.style.width = `${distance}%`;
+  leg.style.transform = `rotate(${Math.atan2(endY - y, endX - x)}rad)`;
+  return [leg];
+}
+
+for (const button of document.querySelectorAll('[data-route-step]')) {
+  button.addEventListener('click', () => {
+    routeStep = Number(button.dataset.routeStep);
+    renderBoards(state.config.map, currentPlan);
+  });
+}
+
+function renderPersonalMission(map, plan) {
+  const target = get('personal-mission');
+  const player = Number(get('personal-agent').value);
+  const task = plan.tasks.find(item => item.number === player);
+  get('show-my-route').hidden = !task;
+  if (!task) {
+    target.textContent = 'Sélectionne ton agent pour voir ta mission dans le plan actif.';
+    return;
+  }
+  const [start, contact, after] = strategyRoute(map, plan, task);
+  const utilities = plan.gear.filter(item => item.number === player);
+  const firstUtility = utilities.find(item => item.phase === 'start') || utilities[0];
+  const summary = el('dl');
+  const fields = [
+    ['Placement', `${start.label} → ${contact.label}`],
+    ['Premier geste', firstUtility ? `${firstUtility.name} · ${firstUtility.place}. ${firstUtility.instruction}` : task.action],
+    ['Au signal', after.instruction]
+  ];
+  for (const [label, value] of fields) {
+    summary.append(el('dt', label), el('dd', value));
+  }
+  target.replaceChildren(el('strong', task.label, 'personal-role'), summary);
+}
+
+get('show-my-route').addEventListener('click', () => {
+  mapPhase = 'routes';
+  routeStep = 0;
+  activePlayer = Number(get('personal-agent').value);
+  selectedGear = null;
+  renderBoards(state.config.map, currentPlan);
+  get('board').scrollIntoView({ block: 'center' });
+});
+
+function wrapCardText(context, value, maxWidth) {
+  const lines = [];
+  let line = '';
+  for (const word of value.split(/\s+/)) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (line && context.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function cardImage(source) {
+  const image = new Image();
+  image.src = source;
+  return image.decode().then(() => image);
+}
+
+async function makePlanCard(map, plan, planChoice) {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
+  const width = 780;
+  const padding = 32;
+  const mapSize = 540;
+  const mapLeft = (width - mapSize) / 2;
+  const mapTop = 170;
+  const missionTop = mapTop + mapSize + 26;
+  const orientation = mapOrientation(map, plan.side);
+  const points = mapArt[map].points;
+  const positions = pinPositions(plan.tasks.map(task => orientation.toView(points[task.position])));
+  const [background, ...portraits] = await Promise.all([
+    cardImage(mapArt[map].image),
+    ...plan.tasks.map(task => task.agent && agentArt[task.agent]
+      ? cardImage(agentArt[task.agent]).catch(() => null) : null)
+  ]);
+  context.font = '17px system-ui, sans-serif';
+  const missions = plan.tasks.map(task => wrapCardText(context, task.action, width - padding * 2 - 84));
+  canvas.width = width;
+  canvas.height = missionTop + missions.reduce((height, lines) => height + 61 + lines.length * 22, 0) + padding;
+
+  context.fillStyle = '#0b141f';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  const text = (value, x, y, color, font) => {
+    context.fillStyle = color;
+    context.font = `${font} system-ui, sans-serif`;
+    context.fillText(value, x, y);
+  };
+  text('ROUNDCALL', padding, 42, '#ff997d', 'bold 17px');
+  text(`${map}  ·  ${sideLabel[plan.side]}  ·  Plan ${planChoice === 'B' ? 'B' : 'A'}`, padding, 74, '#a7b3c5', '20px');
+  text(plan.title, padding, 118, '#f1f3f8', 'bold 32px');
+  text('Placements au premier contact', padding, 149, '#78e8d1', 'bold 16px');
+
+  context.fillStyle = '#142433';
+  context.fillRect(mapLeft, mapTop, mapSize, mapSize);
+  context.save();
+  context.translate(width / 2, mapTop + mapSize / 2);
+  context.rotate(orientation.degrees * Math.PI / 180);
+  context.globalAlpha = .8;
+  context.drawImage(background, -mapSize / 2, -mapSize / 2, mapSize, mapSize);
+  context.restore();
+  const onMap = ([x, y]) => [mapLeft + x * mapSize / 100, mapTop + y * mapSize / 100];
+  const [spawnX, spawnY] = onMap(orientation.spawn);
+  context.textAlign = 'center';
+  text('Spawn allié', spawnX, spawnY - 7, '#ecf8ff', 'bold 14px');
+  for (const site of ['A', 'B', 'C'].filter(key => maps[map][key])) {
+    const [x, y] = onMap(orientation.toView(points[maps[map][site].anchor]));
+    context.fillStyle = '#0c1a29';
+    context.fillRect(x - 11, y - 11, 22, 22);
+    text(site, x, y + 5, '#a5f4e3', 'bold 15px');
+  }
+  const circle = (image, x, y, color, number) => {
+    context.save();
+    context.beginPath();
+    context.arc(x, y, 14, 0, 2 * Math.PI);
+    context.fillStyle = '#192c3c';
+    context.fill();
+    context.clip();
+    if (image) context.drawImage(image, x - 14, y - 14, 28, 28);
+    context.restore();
+    context.strokeStyle = color;
+    context.lineWidth = 2;
+    context.stroke();
+    context.textAlign = 'center';
+    context.fillStyle = '#0c151f';
+    context.fillRect(x - 20, y + 3, 15, 15);
+    text(String(number), x - 12, y + 15, color, 'bold 12px');
+  };
+  const colors = plan.tasks.map(task =>
+    getComputedStyle(document.querySelector(`#player-plans [data-player="${task.number}"]`)).getPropertyValue('--role-color').trim());
+  plan.tasks.forEach((task, index) => circle(portraits[index], ...onMap(positions[index]), colors[index], task.number));
+
+  let top = missionTop;
+  plan.tasks.forEach((task, index) => {
+    const lines = missions[index];
+    const height = 52 + lines.length * 22;
+    context.fillStyle = '#162233';
+    context.fillRect(padding, top, width - padding * 2, height);
+    circle(portraits[index], padding + 30, top + 28, colors[index], task.number);
+    context.textAlign = 'left';
+    text(`${playerName(task)} · ${task.label}`, padding + 62, top + 24, colors[index], 'bold 18px');
+    text(task.position, padding + 62, top + 44, '#a7b3c5', '15px');
+    lines.forEach((line, lineIndex) => text(line, padding + 62, top + 65 + lineIndex * 22, '#f1f3f8', '17px'));
+    top += height + 9;
+  });
+  return new Promise((resolve, reject) => canvas.toBlob(blob =>
+    blob ? resolve(blob) : reject(new Error('Export PNG indisponible.')), 'image/png'));
+}
+
+const shareDialog = get('share-dialog');
+let shareFile;
+let shareUrl;
+let shareRequest = 0;
+
+get('open-share').addEventListener('click', async () => {
+  const request = ++shareRequest;
+  const map = state.config.map;
+  const filename = `Roundcall-${map}-plan-${state.planChoice === 'B' ? 'B' : 'A'}.png`;
+  const status = get('share-status');
+  status.textContent = 'Préparation de l’image…';
+  shareDialog.showModal();
+
+  try {
+    const blob = await makePlanCard(map, currentPlan, state.planChoice);
+    if (!shareDialog.open || request !== shareRequest) return;
+    shareUrl = URL.createObjectURL(blob);
+    shareFile = new File([blob], filename, { type: blob.type });
+    const preview = get('share-preview');
+    preview.src = shareUrl;
+    preview.hidden = false;
+    const download = get('download-image');
+    download.href = shareUrl;
+    download.download = filename;
+    download.hidden = false;
+    get('share-image').hidden = !navigator.canShare?.({ files: [shareFile] });
+    status.textContent = '';
+  } catch {
+    if (shareDialog.open && request === shareRequest) status.textContent = 'L’image n’a pas pu être créée. Ferme cette fenêtre et réessaie.';
+  }
+});
+
+get('share-image').addEventListener('click', async () => {
+  try {
+    await navigator.share({ files: [shareFile] });
+  } catch (error) {
+    if (error.name !== 'AbortError') get('share-status').textContent = 'Le partage est indisponible. Tu peux télécharger le PNG.';
+  }
+});
+
+get('close-share').addEventListener('click', () => shareDialog.close());
+shareDialog.addEventListener('close', () => {
+  if (shareUrl) URL.revokeObjectURL(shareUrl);
+  shareUrl = undefined;
+  shareFile = undefined;
+  get('share-preview').removeAttribute('src');
+  get('download-image').removeAttribute('href');
+  for (const id of ['share-preview', 'download-image', 'share-image']) get(id).hidden = true;
+});
+
 const coachKey = 'roundcall-coach-v1';
 const emptyCoachData = { profile: { player: 0, duo: 0 }, archive: [], plays: [], setups: [], reviews: {} };
 let coachData = emptyCoachData;
@@ -3850,6 +4215,7 @@ function renderDuo(plan) {
 function renderCoachLive(match, plans) {
   renderLoss();
   get('coach-live').hidden = match.finished;
+  get('coach-tools').hidden = match.finished;
   if (match.finished) return;
   const { active, first, second, cue } = plans;
   const suggestion = get('attack-suggestion');
@@ -3876,9 +4242,12 @@ function renderCoachLive(match, plans) {
   get('round-advantage').checked = state.advantage;
 
   const players = state.config.agents.flatMap((agent, index) => agent ? [[index + 1, agent]] : []);
-  setOptions('my-agent', [[0, 'Choisir mon agent'], ...players], coachData.profile.player);
+  for (const id of ['my-agent', 'personal-agent']) {
+    get(id).value = setOptions(id, [[0, 'Choisir mon agent'], ...players], coachData.profile.player) ?? '0';
+  }
   setOptions('duo-agent', [[0, 'Solo'], ...players.filter(([id]) => id !== coachData.profile.player)], coachData.profile.duo);
   renderDuo(active);
+  renderPersonalMission(match.map, active);
   get('buy-brief').textContent = buyBrief(active.money, match.side);
 
   get('ally-ults').replaceChildren(...players.map(([, agent]) => {
@@ -3921,13 +4290,15 @@ get('round-advantage').addEventListener('change', event => {
   state.advantage = event.target.checked;
   save();
 });
-get('my-agent').addEventListener('change', event => {
-  const chosen = Number(event.target.value);
-  coachData.profile.player = chosen;
-  if (coachData.profile.duo === chosen) coachData.profile.duo = 0;
-  saveCoach();
-  renderLiveOnly();
-});
+for (const id of ['my-agent', 'personal-agent']) {
+  get(id).addEventListener('change', event => {
+    const chosen = Number(event.target.value);
+    coachData.profile.player = chosen;
+    if (coachData.profile.duo === chosen) coachData.profile.duo = 0;
+    saveCoach();
+    renderLiveOnly();
+  });
+}
 get('duo-agent').addEventListener('change', event => {
   coachData.profile.duo = Number(event.target.value);
   saveCoach();
@@ -4017,12 +4388,9 @@ for (const [id, phase] of [['show-postplant', 'postplant'], ['show-retake', 'ret
 }
 
 function renderCoachMap(board, map, spots, onSelect) {
-  const { image, points } = mapArt[map];
-  const base = el('img', '', 'minimap');
-  base.src = image;
-  base.alt = `Plan de ${map}`;
-  base.draggable = false;
-  const anchors = spots.map(spot => spot.point || points[spot.place]);
+  const { points } = mapArt[map];
+  const { base, spawnMarker, toView } = mapView(map, 'defense');
+  const anchors = spots.map(spot => toView(spot.point || points[spot.place]));
   const positions = pinPositions(anchors);
   const markers = spots.flatMap((spot, index) => {
     const type = onSelect ? 'button' : 'span';
@@ -4043,7 +4411,7 @@ function renderCoachMap(board, map, spots, onSelect) {
     line.style.transform = `rotate(${Math.atan2(y - startY, x - startX)}rad)`;
     return [line, mark];
   });
-  board.replaceChildren(base, ...markers);
+  board.replaceChildren(base, spawnMarker, ...markers);
 }
 
 get('copy-call').addEventListener('click', async () => {
@@ -4244,7 +4612,8 @@ get('setup-map-board').addEventListener('click', event => {
   if (!setupDraft.placing || event.target.closest('button')) return;
   const bounds = event.currentTarget.getBoundingClientRect();
   const percentage = (value, size) => Math.min(99, Math.max(1, 100 * value / size));
-  setupDraft.marker = [percentage(event.clientX - bounds.left, bounds.width), percentage(event.clientY - bounds.top, bounds.height)];
+  const point = [percentage(event.clientX - bounds.left, bounds.width), percentage(event.clientY - bounds.top, bounds.height)];
+  setupDraft.marker = mapOrientation(get('playbook-map').value, 'defense').fromView(point);
   setupDraft.placing = false;
   renderSetup();
 });
